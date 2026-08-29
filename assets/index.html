@@ -1,0 +1,4798 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Priqi — Industrial Label Studio</title>
+  <script src="resources/lucide.min.js"></script>
+  <script>
+    if (typeof lucide === 'undefined') {
+      document.write('<script src="https://unpkg.com/lucide@latest"><\/script>');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      /* Modern Industrial Color Palette */
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --card-border: #cfded8;
+      --card-border-hover: #b0c7be;
+      --card-shadow: 0 4px 12px rgba(18, 38, 34, 0.05);
+      --card-shadow-elevated: 0 10px 28px rgba(18, 38, 34, 0.08);
+
+      --foreground: #1a2c31;
+      --foreground-muted: #5e7470;
+      --foreground-subtle: #899c98;
+
+      /* Industrial Accent: Resilient Teal */
+      --teal-primary: #0aa798;
+      --teal-hover: #077d72;
+      --teal-active: #055e56;
+      --teal-tint: #e6f6f3;
+      --teal-tint-hover: #d2f0ea;
+      --teal-border: #82d5cb;
+
+      /* Dark Code Console */
+      --console-bg: #0d1724;
+      --console-border: #23354c;
+      --console-text: #5eead4;
+      --console-line-nums: #47617e;
+      --console-muted: #6b829e;
+      --console-highlight: rgba(94, 234, 212, 0.08);
+
+      /* Status Colors */
+      --status-ready: #0aa798;
+      --status-ready-bg: #e6f6f3;
+      --status-busy: #d97706;
+      --status-busy-bg: #fef3c7;
+      --status-err: #dc2626;
+      --status-err-bg: #fee2e2;
+
+      /* Control & Layout Tokens */
+      --input-bg: #ffffff;
+      --input-border: #cad7d2;
+      --input-focus-border: #0aa798;
+      --input-focus-ring: rgba(10, 167, 152, 0.25);
+      --btn-radius: 9px;
+      --card-radius: 12px;
+      --panel-radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image: radial-gradient(#d3ddd8 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--foreground);
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 0 28px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--card-border);
+      box-shadow: 0 2px 8px rgba(18, 38, 34, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-img {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-mark-fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-hover));
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--foreground);
+      line-height: 1.1;
+    }
+
+    .version-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--teal-tint);
+      color: var(--teal-hover);
+      border: 1px solid var(--teal-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--foreground-subtle);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .workspace-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--teal-tint);
+      border: 1px solid var(--teal-border);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal-hover);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--teal-primary);
+      display: inline-block;
+      box-shadow: 0 0 0 2px rgba(10, 167, 152, 0.25);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    .status-dot.unknown {
+      background: #94a3b8;
+      box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.3);
+      animation: none;
+    }
+
+    .status-dot.connecting {
+      background: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.3);
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    .status-dot.online {
+      background: #0aa798;
+      box-shadow: 0 0 0 2px rgba(10, 167, 152, 0.3);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    .status-dot.warning {
+      background: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+
+    .slash {
+      color: #9ac2b9;
+    }
+
+    /* Page Container */
+    .page {
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    /* Page Heading */
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+      padding: 0 2px;
+    }
+
+    .eyebrow {
+      color: var(--teal-primary);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .page-heading h2 {
+      margin: 0;
+      font-size: clamp(24px, 2.2vw, 30px);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--foreground);
+      line-height: 1.1;
+    }
+
+    .queue-state {
+      text-align: right;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .queue-state .label {
+      display: block;
+      color: var(--foreground-muted);
+      letter-spacing: 0.12em;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .queue-state .status {
+      display: block;
+      margin-top: 3px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    /* 3-Column Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 320px) minmax(480px, 1fr) minmax(280px, 340px);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--panel-radius);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.18s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--card-border-hover);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--card-border);
+      background: #fafbfb;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--foreground-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .panel-title i,
+    .panel-title svg {
+      color: var(--teal-primary);
+    }
+
+    /* Tactile Buttons */
+    .btn-tactile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      border-radius: var(--btn-radius);
+      transition: all 0.14s ease-in-out;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-tactile:focus-visible {
+      outline: 2px solid var(--teal-primary);
+      outline-offset: 2px;
+    }
+
+    .soft-btn {
+      border: 1px solid var(--teal-border);
+      border-radius: 8px;
+      background: var(--teal-tint);
+      color: var(--teal-hover);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .soft-btn:hover {
+      background: var(--teal-tint-hover);
+      border-color: var(--teal-primary);
+    }
+
+    .soft-btn:active {
+      transform: translateY(1px);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Dataset Combobox (Data Panel Header) */
+    .header-dataset-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dataset-combobox {
+      position: relative;
+    }
+
+    .dataset-combobox-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      background: #f4f7f6;
+      border: 1.5px solid var(--card-border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .dataset-combobox-trigger:hover {
+      background: #edf3f0;
+      border-color: var(--teal-primary);
+    }
+
+    .dataset-combobox-trigger:focus-visible {
+      outline: 2px solid var(--teal-primary);
+      outline-offset: 1px;
+    }
+
+    .dataset-trigger-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dataset-trigger-info .meta-label {
+      font-size: 8px;
+      color: var(--foreground-subtle);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+
+    .dataset-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--foreground);
+      white-space: nowrap;
+      max-width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .dataset-count-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--foreground-muted);
+      background: #e2ece7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .dataset-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 250px;
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(13, 23, 36, 0.16);
+      padding: 8px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: popoverFadeIn 0.15s ease-out;
+    }
+
+    .dataset-popover.hidden {
+      display: none;
+    }
+
+    .dataset-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 6px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--foreground-muted);
+    }
+
+    .dataset-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .dataset-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+      width: 100%;
+      text-align: left;
+    }
+
+    .dataset-option:hover {
+      background: #f4f8f6;
+      border-color: var(--teal-tint-hover);
+    }
+
+    .dataset-option.active {
+      background: var(--teal-tint);
+      border-color: var(--teal-border);
+    }
+
+    .dataset-option-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .dataset-option-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--foreground);
+    }
+
+    .dataset-option.active .dataset-option-name {
+      color: var(--teal-hover);
+    }
+
+    .dataset-option-meta {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      color: var(--foreground-muted);
+    }
+
+    .dataset-check {
+      color: var(--teal-primary);
+      width: 14px;
+      height: 14px;
+      opacity: 0;
+    }
+
+    .dataset-option.active .dataset-check {
+      opacity: 1;
+    }
+
+    /* Modal Wide Variant & Import Popup Components */
+    .modal.modal-wide {
+      width: min(100%, 520px);
+    }
+
+    .dropzone {
+      border: 2px dashed #b8cecb;
+      border-radius: 12px;
+      background: #f8fbfa;
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      margin-bottom: 14px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--teal-primary);
+      background: var(--teal-tint);
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+
+    .dropzone-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dropzone-icon {
+      color: var(--teal-primary);
+      width: 28px;
+      height: 28px;
+      margin-bottom: 2px;
+    }
+
+    .dropzone-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .dropzone-hint {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      color: var(--foreground-muted);
+    }
+
+    .divider-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 14px;
+    }
+
+    .divider-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    .divider-row span {
+      position: relative;
+      background: #ffffff;
+      padding: 0 10px;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--foreground-subtle);
+    }
+
+    .textarea-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .textarea-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .format-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .format-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #eef4f1;
+      color: #435b54;
+      border: 1px solid #d0e0d9;
+      font-family: 'DM Mono', monospace;
+      transition: all 0.15s ease;
+    }
+
+    .format-pill.active {
+      background: var(--teal-primary);
+      color: #ffffff;
+      border-color: var(--teal-primary);
+    }
+
+    .field-textarea {
+      width: 100%;
+      border: 1px solid var(--input-border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--foreground);
+      outline: none;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      line-height: 1.45;
+    }
+
+    .field-textarea:focus {
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px var(--input-focus-ring);
+    }
+
+    .field-hint {
+      font-size: 10px;
+      color: var(--foreground-muted);
+      margin: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+      color: var(--foreground-muted);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg);
+      color: var(--foreground);
+      border-color: var(--card-border-hover);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Column 1: Data Panel */
+    .search-wrap {
+      padding: 14px 16px 0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--input-border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 0 36px 0 34px;
+      font-size: 12px;
+      color: var(--foreground);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px var(--input-focus-ring);
+    }
+
+    .search-box .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--foreground-subtle);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box .filter-btn {
+      position: absolute;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: var(--foreground-subtle);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-box .filter-btn:hover {
+      color: var(--foreground);
+      background: #eef3f1;
+    }
+
+    .record-list-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      margin-top: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .table-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .record-list-header {
+      display: flex;
+      flex-direction: row;
+      background: #f4f6f5;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--foreground-muted);
+      flex-shrink: 0;
+    }
+    
+    .record-list-header > span {
+      flex: 1;
+      padding: 10px 14px;
+      border-right: 1px solid var(--card-border);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .record-list-header > span:hover {
+      background: #eaefec;
+      color: var(--foreground);
+    }
+    
+    .record-list-header > span:last-child {
+      border-right: none;
+    }
+
+    .record-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .record-row {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #e7eee9;
+      background: #ffffff;
+      text-align: left;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      transition: background 0.15s ease;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+    }
+
+    .record-row:hover {
+      background: #f7faf8;
+    }
+
+    .record-row.active {
+      background: var(--teal-tint);
+      border-bottom-color: #cbf0eb;
+    }
+    
+    .record-row.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--teal-primary);
+    }
+
+    .record-location,
+    .record-sku {
+      flex: 1;
+      padding: 12px 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-right: 1px solid var(--card-border);
+    }
+
+    .record-location {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .record-sku {
+      border-right: none;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--foreground-muted);
+    }
+
+    .record-row.active .record-location {
+      color: var(--teal-hover);
+      font-weight: 800;
+    }
+
+    .record-row.active .record-sku {
+      color: var(--teal-hover);
+      font-weight: 700;
+    }
+
+    /* Horizontal Add Row Rail */
+    .add-row-rail {
+      margin-top: auto;
+      flex-shrink: 0;
+      background: #f8fbfa;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9bc0b6;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 20px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .add-row-rail:hover {
+      background: #eef5f2;
+      color: var(--teal-hover);
+    }
+
+    /* Vertical Add Column Rail */
+    .add-col-rail {
+      width: 32px;
+      background: #f8fbfa;
+      border-left: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9bc0b6;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .add-col-rail:hover {
+      background: #eef5f2;
+      color: var(--teal-hover);
+    }
+
+    .footer-meta-wrap {
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+
+    .footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--foreground-muted);
+      font-weight: 600;
+    }
+
+    .selection-pill {
+      background: var(--teal-tint);
+      color: var(--teal-hover);
+      border: 1px solid var(--teal-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* Column 2: Editor Panel */
+    .editor-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .encoding-chip {
+      background: #e9eeeb;
+      color: var(--foreground-muted);
+      font-size: 10px;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 700;
+      border: 1px solid #d9e2de;
+    }
+
+    .mini-link {
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+      color: var(--foreground-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-link:hover {
+      background: var(--bg);
+      color: var(--foreground);
+      border-color: var(--card-border-hover);
+    }
+
+    .mini-link:active {
+      transform: translateY(1px);
+    }
+
+    .editor-body {
+      padding: 0;
+      margin: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-surface {
+      position: relative;
+      display: flex;
+      flex: 1;
+      height: 100%;
+      min-height: 460px;
+      border-radius: 0;
+      margin: 0;
+      overflow: hidden;
+      border: none;
+      background: var(--console-bg);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .line-numbers {
+      width: 44px;
+      min-width: 44px;
+      height: 100%;
+      box-sizing: border-box;
+      margin: 0;
+      background: rgba(8, 14, 22, 0.65);
+      border-right: 1px solid var(--console-border);
+      color: var(--console-line-nums);
+      padding: 16px 8px 16px 0;
+      text-align: right;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 22px;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .line-numbers .line-num {
+      height: 22px;
+      line-height: 22px;
+    }
+
+    .editor-code-wrap {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .zpl-highlight,
+    #zpl-editor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      box-sizing: border-box;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 22px;
+      padding: 16px 18px 16px 16px;
+      white-space: pre;
+      word-wrap: normal;
+      tab-size: 2;
+      border: none;
+      outline: none;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    .zpl-highlight {
+      z-index: 1;
+      pointer-events: none;
+      background: transparent;
+      color: #cbd5e1;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .zpl-highlight code {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      white-space: inherit;
+      display: block;
+    }
+
+    #zpl-editor {
+      z-index: 2;
+      resize: none;
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: #5eead4;
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+
+    #zpl-editor::selection {
+      background: rgba(94, 234, 212, 0.3);
+      -webkit-text-fill-color: #ffffff;
+      color: #ffffff;
+    }
+
+    /* Syntax Highlighting Tokens */
+    .token-macro {
+      color: #ffe043 !important;
+      -webkit-text-fill-color: #ffe043 !important;
+      font-weight: 700;
+      background: rgba(254, 224, 67, 0.14);
+      border-radius: 3px;
+      padding: 1px 2px;
+      text-shadow: 0 0 10px rgba(255, 224, 67, 0.4);
+    }
+
+    .token-cmd {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .token-delim {
+      color: #94a3b8;
+    }
+
+    .editor-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px 0;
+      font-size: 11px;
+      color: var(--foreground-muted);
+      font-weight: 600;
+    }
+
+    .template-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px 0;
+      font-size: 11px;
+      color: var(--foreground-muted);
+      font-weight: 600;
+    }
+
+    .validator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--teal-hover);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--teal-primary);
+    }
+
+    .binding-bar {
+      border-top: 1px solid var(--card-border);
+      padding: 12px 18px;
+      background: #fafbfb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .binding-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .binding-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--foreground-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .valid-pill {
+      background: var(--teal-tint);
+      color: var(--teal-hover);
+      border: 1px solid var(--teal-border);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .binding-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+    }
+
+    .token-chip {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .token-name {
+      color: #0b8074;
+      font-weight: 700;
+    }
+
+    .token-arrow {
+      color: var(--foreground-subtle);
+    }
+
+    .token-val {
+      color: var(--foreground);
+      font-weight: 500;
+    }
+
+    /* Column 3: Templates Panel */
+    .templates-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .template-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      min-height: 380px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    .template-card {
+      width: 100%;
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--card-radius);
+      background: #ffffff;
+      text-align: left;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .template-card:hover {
+      border-color: var(--card-border-hover);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .template-card.selected {
+      border-color: var(--teal-primary);
+      box-shadow: 0 0 0 2px rgba(10, 167, 152, 0.2), 0 6px 18px rgba(10, 167, 152, 0.1);
+      background: #fcfefe;
+    }
+
+    .preview-shell {
+      border: 1px solid #e2ece7;
+      border-radius: 9px;
+      background: #f7faf8;
+      padding: 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .delete-template {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border: transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--foreground-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      z-index: 5;
+    }
+
+    .delete-template:hover {
+      background: var(--status-err-bg);
+      border-color: var(--status-err);
+      color: var(--status-err);
+    }
+
+    .preview-paper {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #c9d8d1;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(16, 27, 44, 0.08);
+      overflow: hidden;
+    }
+
+    .preview-paper.shipping {
+      width: 140px;
+      height: 180px;
+    }
+
+    .preview-paper.barcode {
+      width: 154px;
+      height: 84px;
+    }
+
+    .preview-paper.product {
+      width: 150px;
+      height: 110px;
+    }
+
+    .paper-graphic {
+      padding: 8px;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Shipping Mockup */
+    .shipping-graphic .graphic-header-block {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #1a2c31;
+      padding-bottom: 4px;
+    }
+
+    .carrier-badge {
+      font-size: 7px;
+      font-weight: 900;
+      color: #ffffff;
+      background: #1a2c31;
+      padding: 1px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .priority-tag {
+      font-size: 7px;
+      font-weight: 900;
+      color: #1a2c31;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .graphic-address-mock {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin: 4px 0;
+    }
+
+    .graphic-line {
+      height: 4px;
+      border-radius: 2px;
+      background: #b2c2bc;
+    }
+
+    .graphic-line.wide {
+      width: 90%;
+    }
+
+    .graphic-line.medium {
+      width: 65%;
+    }
+
+    .graphic-line.narrow {
+      width: 40%;
+    }
+
+    .graphic-divider {
+      height: 1px;
+      background: #1a2c31;
+      margin: 2px 0;
+    }
+
+    .shipping-barcode-bars {
+      height: 34px;
+      width: 100%;
+      background: repeating-linear-gradient(to right,
+          #111827 0,
+          #111827 2px,
+          transparent 2px,
+          transparent 4px,
+          #111827 4px,
+          #111827 5px,
+          transparent 5px,
+          transparent 7px);
+      border-radius: 2px;
+    }
+
+    .graphic-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      border-top: 1px dashed #cad7d2;
+      padding-top: 4px;
+    }
+
+    .qr-matrix-box {
+      width: 22px;
+      height: 22px;
+      border: 1px solid #1a2c31;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-conic-gradient(#1a2c31 0% 25%, #ffffff 0% 50%) 50% / 6px 6px;
+    }
+
+    .postal-code-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .postal-num {
+      font-size: 7px;
+      font-weight: 800;
+      font-family: 'DM Mono', monospace;
+      color: #1a2c31;
+    }
+
+    /* Barcode Mockup */
+    .barcode-graphic {
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .barcode-sku-header {
+      font-size: 8px;
+      font-weight: 900;
+      font-family: 'DM Mono', monospace;
+      color: #1a2c31;
+      letter-spacing: 0.05em;
+    }
+
+    .barcode-loc-sub {
+      font-size: 6px;
+      color: var(--foreground-muted);
+      margin-bottom: 3px;
+    }
+
+    .barcode-lines-dense {
+      height: 26px;
+      width: 90%;
+      background: repeating-linear-gradient(to right,
+          #111827 0,
+          #111827 2px,
+          transparent 2px,
+          transparent 4px,
+          #111827 4px,
+          #111827 7px,
+          transparent 7px,
+          transparent 9px);
+      border-radius: 2px;
+    }
+
+    .barcode-digits {
+      font-size: 7px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.15em;
+      color: #1a2c31;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    /* Product Mockup */
+    .product-graphic {
+      padding: 6px 8px;
+    }
+
+    .product-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1a2c31;
+      padding-bottom: 3px;
+    }
+
+    .prod-badge {
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #1a2c31;
+    }
+
+    .prod-idx {
+      font-size: 7px;
+      font-weight: 900;
+      color: var(--teal-primary);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .product-sku-bold {
+      font-size: 9px;
+      font-weight: 900;
+      font-family: 'DM Mono', monospace;
+      color: #1a2c31;
+      margin: 3px 0;
+    }
+
+    .product-specs-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .product-barcode-box {
+      margin: 4px 0;
+    }
+
+    .product-barcode-bars {
+      height: 20px;
+      width: 100%;
+      background: repeating-linear-gradient(to right,
+          #111827 0,
+          #111827 2px,
+          transparent 2px,
+          transparent 4px,
+          #111827 4px,
+          #111827 5px,
+          transparent 5px,
+          transparent 7px);
+      border-radius: 2px;
+    }
+
+    .product-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 6px;
+      color: var(--foreground-muted);
+      font-family: 'DM Mono', monospace;
+      border-top: 1px solid #cad7d2;
+      padding-top: 2px;
+    }
+
+    .template-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .template-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .template-size {
+      font-size: 10px;
+      color: var(--foreground-muted);
+      font-family: 'DM Mono', monospace;
+      background: #f0f4f2;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #dbe5e1;
+    }
+
+    .template-footer {
+      border-top: 1px solid var(--card-border);
+      padding: 14px 16px;
+      background: #fafbfb;
+    }
+
+    .template-footer .primary-btn {
+      width: 100%;
+    }
+
+    .template-footer small {
+      display: block;
+      margin-top: 8px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--foreground-subtle);
+      font-weight: 600;
+    }
+
+    /* Industrial Action Deck */
+    .action-deck {
+      margin-top: 20px;
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 14px 22px;
+      box-shadow: 0 8px 24px rgba(13, 23, 36, 0.07);
+      position: sticky;
+      bottom: 16px;
+      z-index: 15;
+    }
+
+    .action-deck-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .deck-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .deck-divider {
+      width: 1px;
+      height: 42px;
+      background: #e2ede8;
+    }
+
+    .printer-zone {
+      flex: 1.2;
+    }
+
+    .imports-icon-wrap {
+      width: 100px;
+      height: 100px;
+      border-radius: none;
+      background: transparent;
+      border: none;
+      color: var(--teal-primary);
+    }
+
+    .printer-icon-wrap,
+    .copy-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--teal-tint);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .printer-telemetry-info,
+    .copy-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-size: 9px;
+      color: var(--foreground-subtle);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .printer-combobox {
+      position: relative;
+      margin-top: 3px;
+    }
+
+    .printer-combobox-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      background: #f4f7f6;
+      border: 1.5px solid var(--card-border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .printer-combobox-trigger:hover {
+      background: #edf3f0;
+      border-color: var(--teal-primary);
+    }
+
+    .printer-combobox-trigger:focus-visible {
+      outline: 2px solid var(--teal-primary);
+      outline-offset: 1px;
+    }
+
+    .printer-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--foreground);
+    }
+
+    .printer-endpoint {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--foreground-muted);
+      background: #e2ece7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .combobox-chevron {
+      color: var(--foreground-muted);
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .printer-combobox-trigger[aria-expanded="true"] .combobox-chevron {
+      transform: rotate(180deg);
+      color: var(--teal-primary);
+    }
+
+    .printer-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      min-width: 360px;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(13, 23, 36, 0.16);
+      padding: 8px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: popoverFadeIn 0.15s ease-out;
+    }
+
+    @keyframes popoverFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .printer-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 6px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--foreground-muted);
+    }
+
+    .printer-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .printer-option {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .printer-option:hover,
+    .printer-option:focus-visible {
+      background: #f0f7f4;
+      border-color: var(--teal-border);
+      outline: none;
+    }
+
+    .printer-option.selected {
+      background: var(--teal-tint);
+      border-color: var(--teal-primary);
+    }
+
+    .printer-option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .printer-option-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--foreground);
+    }
+
+    .printer-option.selected .printer-option-name {
+      color: var(--teal-hover);
+    }
+
+    .printer-option-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--foreground-muted);
+      background: #e2ece7;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .printer-option-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--foreground-muted);
+      font-weight: 600;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .printer-option-check {
+      color: var(--teal-primary);
+      width: 14px;
+      height: 14px;
+      display: none;
+    }
+
+    .printer-option.selected .printer-option-check {
+      display: inline-block;
+    }
+
+    .printer-telemetry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .printer-status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .test-printer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border-radius: 7px;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+      color: var(--foreground);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .test-printer-btn:hover:not(:disabled) {
+      background: var(--teal-tint);
+      border-color: var(--teal-primary);
+      color: var(--teal-hover);
+    }
+
+    .test-printer-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .test-printer-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .test-printer-btn i {
+      width: 13px;
+      height: 13px;
+      stroke-width: 2.2;
+    }
+
+    .dot-sep {
+      color: #9ec2b9;
+    }
+
+    .copy-zone {
+      flex: 1.2;
+      min-width: 240px;
+    }
+
+    .copy-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .copy-meta-hint {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      color: var(--teal-hover);
+    }
+
+    .copies-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      position: relative;
+    }
+
+    .slider-limit-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--foreground-muted);
+      user-select: none;
+    }
+
+    .slider-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    input[type=range].priqi-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #0aa798 0%, #0aa798 var(--percent, 3%), #e2ece7 var(--percent, 3%), #e2ece7 100%);
+      outline: none;
+      cursor: pointer;
+      margin: 4px 0 16px;
+    }
+
+    input[type=range].priqi-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0aa798;
+      box-shadow: 0 2px 5px rgba(10, 167, 152, 0.35);
+      cursor: grab;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    input[type=range].priqi-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      border-color: #088b7e;
+    }
+
+    input[type=range].priqi-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    /* Floating Bubble Tooltip below the thumb */
+    .slider-bubble {
+      position: absolute;
+      bottom: -15px;
+      transform: translateX(-50%);
+      background: #0aa798;
+      color: #ffffff;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(10, 167, 152, 0.35);
+      transition: left 0.04s ease;
+      z-index: 5;
+    }
+
+    .slider-bubble::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 4px 4px 4px;
+      border-style: solid;
+      border-color: transparent transparent #0aa798 transparent;
+    }
+
+    .copies-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid var(--card-border);
+      border-radius: 8px;
+      padding: 2px 6px;
+      transition: all 0.14s ease;
+    }
+
+    .copies-input-wrap:focus-within {
+      border-color: var(--teal-primary);
+      box-shadow: 0 0 0 2px rgba(10, 167, 152, 0.18);
+    }
+
+    .copies-num-input {
+      width: 38px;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--foreground);
+      text-align: center;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .copies-num-input::-webkit-outer-spin-button,
+    .copies-num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .print-zone {
+      flex: 1.1;
+      justify-content: flex-end;
+    }
+
+    .print-btn {
+      min-height: 48px;
+      padding: 0 28px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-hover));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(10, 167, 152, 0.28);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .print-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0cb6a6, var(--teal-primary));
+      box-shadow: 0 8px 24px rgba(10, 167, 152, 0.36);
+    }
+
+    .print-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 3px 10px rgba(10, 167, 152, 0.25);
+    }
+
+    .print-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .primary-btn {
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-hover));
+      color: #ffffff;
+      min-height: 40px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 12px rgba(10, 167, 152, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 16px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(135deg, #0cb6a6, var(--teal-primary));
+      box-shadow: 0 6px 16px rgba(10, 167, 152, 0.28);
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+      color: var(--foreground-muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 12px;
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: var(--bg);
+      color: var(--foreground);
+      border-color: var(--card-border-hover);
+    }
+
+    .secondary-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 23, 36, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+      transition: opacity 0.15s ease;
+    }
+
+    .modal {
+      width: min(100%, 440px);
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(13, 23, 36, 0.2);
+      padding: 22px 24px 20px;
+      animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .modal-head-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-icon {
+      color: var(--teal-primary);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--foreground);
+    }
+
+    .close-modal {
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: var(--foreground-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .close-modal:hover {
+      background: var(--bg);
+      color: var(--foreground);
+    }
+
+    .form-text {
+      font-size: 12px;
+      color: var(--foreground-muted);
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--foreground-muted);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field-select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--input-border);
+      background: #ffffff;
+      border-radius: 9px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--foreground);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field-select:focus {
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px var(--input-focus-ring);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0d1724;
+      color: #e6f6f3;
+      border: 1px solid #23354c;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Lucide Icon Sizing */
+    i[data-lucide],
+    svg.lucide {
+      width: 1em;
+      height: 1em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      stroke-width: 2;
+      vertical-align: middle;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: .6;
+        transform: scale(.92);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1100px) {
+      .workspace-grid {
+        grid-template-columns: minmax(260px, 1fr) minmax(380px, 1.4fr);
+      }
+
+      .templates-panel {
+        grid-column: 1 / -1;
+      }
+
+      .template-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        max-height: 380px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 0 16px;
+      }
+
+      .page {
+        padding: 16px 12px 24px;
+      }
+
+      .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .workspace-grid {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .action-deck-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+      }
+
+      .deck-divider {
+        display: none;
+      }
+
+      .print-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="resources/logo_full.png" alt="Priqi Logo" class="brand-logo-img"
+          onerror="this.style.display='none'; document.getElementById('brand-fallback').style.display='flex';" />
+        <div id="brand-fallback" class="brand-mark-fallback">P</div>
+        <div class="brand-info">
+          <div class="brand-row">
+            <span class="version-tag">v1.0.0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="page">
+    
+      <div class="workspace-grid">
+        <!-- Column 1: Source Data Records -->
+        <section class="panel data-panel" id="data-panel">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="database"></i> <span>DATA</span></div>
+            <div class="header-dataset-group">
+              <div class="dataset-combobox" id="dataset-combobox">
+                <button class="dataset-combobox-trigger btn-tactile" id="dataset-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Select active dataset">
+                  <div class="dataset-trigger-info">
+                    <span class="meta-label">Datasets</span>
+                    <span class="dataset-name" id="selected-dataset-name">Default Inventory</span>
+                  </div>
+                  <span class="dataset-count-badge" id="selected-dataset-badge">5</span>
+                  <i data-lucide="chevron-down" class="combobox-chevron"></i>
+                </button>
+                <div class="dataset-popover hidden" id="dataset-popover" role="listbox" aria-label="Available Datasets" tabindex="-1">
+                  <div class="dataset-popover-header">
+                    <span>Datasets</span>
+                    <span id="dataset-count-header">1 loaded</span>
+                  </div>
+                  <div class="dataset-option-list" id="dataset-option-list">
+                    <!-- Populated dynamically via JS -->
+                  </div>
+                </div>
+              </div>
+              <button class="soft-btn btn-tactile" id="import-data-btn" type="button" title="Import Data">
+                <i data-lucide="file-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="search-wrap">
+            <div class="search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input id="record-search" type="search" placeholder="Search location, SKU or batch...">
+              <button class="filter-btn" type="button" aria-label="Filter records"><i data-lucide="sliders"></i></button>
+            </div>
+          </div>
+
+          <div class="record-list-wrap">
+            <div class="table-main">
+              <div class="record-list-header">
+                <span>Location / Bin</span>
+                <span>SKU Identifier</span>
+              </div>
+              <div class="record-list" id="record-list">
+                <!-- Dynamically populated -->
+              </div>
+              <div class="add-row-rail" id="add-record-btn" title="Add new row">+</div>
+            </div>
+            <div class="add-col-rail" title="Add new column">+</div>
+          </div>
+
+          <div class="footer-meta-wrap">
+            <div class="footer-meta">
+              <span id="record-count">5 of 5 records</span>
+              <span class="selection-pill" id="selected-count">1 selected</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 2: ZPL II Code Console -->
+        <section class="panel editor-panel" id="editor-panel">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="code-xml"></i> <span>Editor</span></div>
+            <div class="header-actions">
+              <button class="soft-btn btn-tactile" id="editor-copy-btn" type="button" title="Duplicate current template">
+                <i data-lucide="copy"></i>
+              </button>
+              <button class="soft-btn btn-tactile" id="editor-save-btn" type="button" title="Save current template">
+                <i data-lucide="save"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-body">
+            <div class="editor-surface">
+              <div class="line-numbers" id="line-numbers"></div>
+              <div class="editor-code-wrap">
+                <pre id="zpl-highlight" class="zpl-highlight" aria-hidden="true"><code id="zpl-highlight-code"></code></pre>
+                <textarea id="zpl-editor" spellcheck="false"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="binding-bar">
+            <div class="binding-head">
+              <div class="binding-title">
+                <i data-lucide="variable"></i>
+                <span>Live Variable Binding</span>
+              </div></div>
+            <div class="binding-tokens" id="binding-record">
+              <!-- Dynamically populated token resolution chips -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 3: Label Templates -->
+        <section class="panel templates-panel" id="templates-panel">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="qr-code"></i> <span>Templates</span></div>
+                        <button class="soft-btn btn-tactile" id="import-template-file" type="button"><i data-lucide="upload"></i>
+              </button>
+          </div>
+
+          <div class="template-list" id="template-list">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="template-footer">
+            <button class="primary-btn btn-tactile" id="new-template-btn" type="button">
+              <i data-lucide="plus"></i> New template
+            </button>
+                        <div class="template-info">
+              <span>3 templates found.</span>
+              </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Anchored Industrial Action Deck -->
+      <section class="action-deck">
+        <div class="action-deck-inner">
+          <div class="deck-section printer-zone" id="printer-zone">
+            <div class="printer-icon-wrap">
+              <i data-lucide="printer"></i>
+            </div>
+            <div class="printer-telemetry-info">
+              <span class="meta-label">Target Printer</span>
+              <div class="printer-combobox" id="printer-combobox">
+                <button class="printer-combobox-trigger btn-tactile" id="printer-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Select target printer">
+                  <span class="printer-name" id="selected-printer-name">SATO WS408 SEPL</span>
+                  <span class="printer-endpoint" id="selected-printer-endpoint">USB005</span>
+                  <i data-lucide="chevron-down" class="combobox-chevron"></i>
+                </button>
+                <div class="printer-popover hidden" id="printer-popover" role="listbox" aria-label="Installed Printers" tabindex="-1">
+                  <div class="printer-popover-header">
+                    <span>Installed Printers</span>
+                    <span id="printer-count-badge">5 available</span>
+                  </div>
+                  <div class="printer-option-list" id="printer-option-list">
+                    <!-- Populated dynamically via JS -->
+                  </div>
+                </div>
+              </div>
+              <div class="printer-telemetry-row">
+                <div class="printer-status-bar" id="selected-printer-status">
+                  <span class="status-dot unknown" id="printer-status-dot"></span>
+                  <span id="printer-status-text">Unknown</span>
+                  <span class="dot-sep">·</span>
+                </div>
+                <button class="test-printer-btn btn-tactile" id="test-printer-btn" type="button" title="Test printer port connection">
+                  <i data-lucide="plug-2"></i>
+                  <span>Test Printer</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-divider"></div>
+
+          <div class="deck-section copy-zone" id="copy-zone">
+            <div class="copy-icon-wrap">
+              <i data-lucide="copy"></i>
+            </div>
+            <div class="copy-info">
+              <div class="copy-header-row">
+                <span class="meta-label">Copies</span>
+                <span class="copy-meta-hint" id="copy-meta-hint">3 labels</span>
+              </div>
+              <div class="copies-slider-row">
+                <span class="slider-limit-label">1</span>
+                <div class="slider-container" id="copies-slider-container">
+                  <div class="slider-bubble" id="copy-bubble">3</div>
+                  <input type="range" min="1" max="99" value="3" id="copies-slider" class="priqi-slider" aria-label="Label copies quantity" />
+                </div>
+                <span class="slider-limit-label">99</span>
+                <div class="copies-input-wrap">
+                  <input type="number" min="1" max="99" value="3" id="copies-input" class="copies-num-input" aria-label="Copies count input" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-divider"></div>
+
+          <div class="deck-section print-zone">
+            <button class="print-btn btn-tactile" id="print-btn" type="button">
+              <i data-lucide="printer"></i>
+              <span>Print labels</span>
+              <span class="count-badge" id="print-badge">3</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Import Data Modal -->
+  <div class="modal-backdrop hidden" id="import-data-modal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <i data-lucide="file-down" class="modal-icon"></i>
+          <h3 id="import-modal-title">Import Data</h3>
+        </div>
+        <button class="close-modal" type="button" data-close="import-data-modal" aria-label="Close modal"><i data-lucide="x"></i></button>
+      </div>
+      <p class="form-text">Upload an external dataset file, paste formatted contents (JSON, XML, CSV), or enter a remote data URL.</p>
+
+      <!-- 1. File Upload Dropzone -->
+      <div class="dropzone" id="import-dropzone">
+        <input type="file" id="import-file-input" class="hidden-file-input" accept=".json,.xml,.csv,.xlsx,.xls,.sqlite,.db" />
+        <div class="dropzone-content">
+          <i data-lucide="upload-cloud" class="dropzone-icon"></i>
+          <span class="dropzone-label" id="file-chosen-label">Click to browse or drop file here</span>
+          <span class="dropzone-hint">Supports JSON, XML, CSV, XLSX, SQLite</span>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="divider-row">
+        <span>or paste content / url</span>
+      </div>
+
+      <!-- 2. Multiline Content / URL Textarea -->
+      <div class="textarea-section">
+        <div class="textarea-header">
+          <span class="field-label">Data Payload or URL</span>
+          <div class="format-pills">
+            <span class="format-pill active" id="pill-auto">Auto-detect</span>
+            <span class="format-pill" id="pill-json">JSON</span>
+            <span class="format-pill" id="pill-xml">XML</span>
+            <span class="format-pill" id="pill-csv">CSV</span>
+            <span class="format-pill" id="pill-url">URL</span>
+          </div>
+        </div>
+        <textarea id="import-text" class="field-textarea" rows="5" placeholder="Paste raw JSON, XML, or CSV data here...&#10;OR paste a URL (e.g. https://example.com/api/inventory.json)"></textarea>
+        <p class="field-hint" id="detect-hint">Auto-detection active: type or paste to see parsed format.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn btn-tactile" type="button" data-close="import-data-modal">Cancel</button>
+        <button class="primary-btn btn-tactile" id="confirm-import-btn" type="button">Import Records</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Template Modal -->
+  <div class="modal-backdrop hidden" id="import-template-modal">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="import-template-title">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <i data-lucide="file-code" class="modal-icon"></i>
+          <h3 id="import-template-title">Import Label Template</h3>
+        </div>
+        <button class="close-modal" type="button" data-close="import-template-modal" aria-label="Close modal"><i data-lucide="x"></i></button>
+      </div>
+      <p class="form-text">Upload a printer template file (.zpl, .epl, .prn, .txt), paste raw template commands, or enter a remote URL.</p>
+
+      <!-- 1. File Upload Dropzone -->
+      <div class="dropzone" id="import-template-dropzone">
+        <input type="file" id="import-template-file-input" class="hidden-file-input" accept=".zpl,.epl,.prn,.txt" />
+        <div class="dropzone-content">
+          <i data-lucide="upload-cloud" class="dropzone-icon"></i>
+          <span class="dropzone-label" id="template-file-chosen-label">Click to browse or drop template file here</span>
+          <span class="dropzone-hint">Supports ZPL, EPL, PRN, TXT</span>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="divider-row">
+        <span>or paste template code / url</span>
+      </div>
+
+      <!-- 2. Multiline Content / URL Textarea -->
+      <div class="textarea-section">
+        <div class="textarea-header">
+          <span class="field-label">Template Code or URL</span>
+          <div class="format-pills">
+            <span class="format-pill active" id="tpl-pill-auto">Auto-detect</span>
+            <span class="format-pill" id="tpl-pill-zpl">ZPL</span>
+            <span class="format-pill" id="tpl-pill-epl">EPL</span>
+            <span class="format-pill" id="tpl-pill-prn">PRN</span>
+            <span class="format-pill" id="tpl-pill-txt">TXT</span>
+            <span class="format-pill" id="tpl-pill-url">URL</span>
+          </div>
+        </div>
+        <textarea id="import-template-text" class="field-textarea" rows="5" placeholder="Paste raw ZPL (^XA...^XZ), EPL, PRN or TXT commands here...&#10;OR paste a URL (e.g. https://example.com/templates/shipping.zpl)"></textarea>
+        <p class="field-hint" id="detect-template-hint">Auto-detection active: paste template commands to identify printer language.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn btn-tactile" type="button" data-close="import-template-modal">Cancel</button>
+        <button class="primary-btn btn-tactile" id="confirm-import-template-btn" type="button">Import Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Record Modal -->
+  <div class="modal-backdrop hidden" id="record-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <i data-lucide="database" class="modal-icon"></i>
+          <h3 id="record-modal-title">Add source record</h3>
+        </div>
+        <button class="close-modal" type="button" data-close="record-modal" aria-label="Close modal"><i
+            data-lucide="x"></i></button>
+      </div>
+      <p class="form-text">Add an inventory item to the local workspace. It will be available immediately for label
+        token substitution.</p>
+
+      <div class="modal-form">
+        <label class="field">
+          <span class="field-label">Location</span>
+          <input id="new-location" type="text" placeholder="e.g. Aisle-03-Shelf-C" required autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span class="field-label">SKU Identifier</span>
+          <input id="new-sku" type="text" placeholder="e.g. SKU-50921" required autocomplete="off">
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn btn-tactile" type="button" data-close="record-modal">Cancel</button>
+        <button class="primary-btn btn-tactile" id="save-record" type="button">Add record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Template Modal -->
+  <div class="modal-backdrop hidden" id="template-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="template-modal-title">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <i data-lucide="layout-template" class="modal-icon"></i>
+          <h3 id="template-modal-title">Create a template</h3>
+        </div>
+        <button class="close-modal" type="button" data-close="template-modal" aria-label="Close modal"><i
+            data-lucide="x"></i></button>
+      </div>
+      <p class="form-text">Configure a new industrial template canvas. You can refine the ZPL code in the editor
+        after creating it.</p>
+
+      <div class="modal-form">
+        <label class="field">
+          <span class="field-label">Template name</span>
+          <input id="new-template-name" type="text" placeholder="e.g. Pallet Dispatch Label" required
+            autocomplete="off">
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">Template Kind</span>
+            <select id="new-template-kind" class="field-select">
+              <option value="shipping">Shipping</option>
+              <option value="barcode">Barcode</option>
+              <option value="product" selected>Product</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Size Preset</span>
+            <select id="new-template-size" class="field-select">
+              <option value="4 × 6 in">4 × 6 in</option>
+              <option value="2 × 1 in">2 × 1 in</option>
+              <option value="3 × 2 in" selected>3 × 2 in</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn btn-tactile" type="button" data-close="template-modal">Cancel</button>
+        <button class="primary-btn btn-tactile" id="save-template" type="button">Create template</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       Priqi Industrial Label Studio — Core Logic & State Management
+       ========================================================================== */
+
+    const templatePresets = {
+      shipping: {
+        size: '4 × 6 in',
+        zpl: `^XA
+^FO50,50^A0N,42,42^FDLocation: [LOC_NAME]^FS
+^FO50,120^A0N,45,40^FDSKU: [SKU_CODE]^FS
+^FO50,200^A0N,30,30^FDBatch: [BATCH]^FS
+^FO50,260^BY3^BCN,100,Y,N,N
+^FD[SKU_CODE]^FS
+^XZ`
+      },
+      barcode: {
+        size: '2 × 1 in',
+        zpl: `^XA
+^PW406
+^LL203
+^FO20,20^A0N,28,28^FD[SKU_CODE]^FS
+^FO20,60^BY2^BCN,65,Y,N,N^FD[SKU_CODE]^FS
+^FO20,150^A0N,22,22^FDLoc: [LOC_NAME] | [BATCH]^FS
+^XZ`
+      },
+      product: {
+        size: '3 × 2 in',
+        zpl: `^XA
+^PW609
+^LL406
+^FO40,35^A0N,36,36^FDPRODUCT INFO: [SKU_CODE]^FS
+^FO40,85^A0N,26,26^FDLocation: [LOC_NAME]^FS
+^FO40,125^A0N,26,26^FDBatch: [BATCH]^FS
+^FO40,175^BY2^BCN,85,Y,N,N^FD[SKU_CODE]^FS
+^FO40,285^A0N,20,20^FDPRIQI INDUSTRIAL DISPATCH^FS
+^XZ`
+      }
+    };
+
+    const initialRecords = [
+      { id: 1, location: 'Aisle-01-Shelf-B', sku: 'SKU-10234', batch: 'B-24091', description: 'Stainless fasteners' },
+      { id: 2, location: 'Aisle-02-Shelf-A', sku: 'SKU-88213', batch: 'B-24104', description: 'Cable management kit' },
+      { id: 3, location: 'Recv-Dock-01', sku: 'SKU-S5501', batch: 'IN-73620', description: 'Inbound pallet' },
+      { id: 4, location: 'Aisle-07-Bin-C', sku: 'SKU-44108', batch: 'B-24088', description: 'Poly mailers' },
+      { id: 5, location: 'Cold-Room-02', sku: 'SKU-71006', batch: 'CR-03218', description: 'Insulated liner' }
+    ];
+
+    const initialTemplates = [
+      { id: 1, name: 'Etiqueta de Matéria Prima', kind: 'shipping', size: '4 × 6 in', zpl: templatePresets.shipping.zpl },
+      { id: 2, name: 'Etiqueta de Tipo de Resina', kind: 'barcode', size: '2 × 1 in', zpl: templatePresets.barcode.zpl },
+      { id: 3, name: 'Product Info', kind: 'product', size: '3 × 2 in', zpl: templatePresets.product.zpl }
+    ];
+
+    const initialZpl = templatePresets.shipping.zpl;
+
+    // Reactive State
+    let tableColumns = [
+      { key: 'location', name: 'Location / Bin' },
+      { key: 'sku', name: 'SKU Identifier' }
+    ];
+    let datasets = [
+      {
+        id: 'ds-default',
+        name: 'Default Inventory',
+        format: 'Built-in',
+        columns: [
+          { key: 'location', name: 'Location / Bin' },
+          { key: 'sku', name: 'SKU Identifier' }
+        ],
+        records: [...initialRecords]
+      }
+    ];
+    let selectedDatasetId = 'ds-default';
+    let records = datasets[0].records;
+    let templates = [...initialTemplates];
+    let selectedRecordId = 2;
+    let selectedTemplateId = 1;
+    let searchTerm = '';
+    let zpl = initialZpl;
+    let copies = 3;
+    let notice = 'Ready to print';
+    let isPrinting = false;
+
+    // PowerShell-Aligned Windows Printer Subsystem Model
+    const systemPrinters = [
+      {
+        Name: "SATO WS408 SEPL",
+        DriverName: "SATO WS408 SEPL",
+        PortName: "USB005",
+        PrinterStatus: 0,
+        Shared: false,
+        JobCount: 0
+      },
+      {
+        Name: "SATO WS408 SZPL",
+        DriverName: "SATO WS408 SZPL",
+        PortName: "ETIQUETA 1",
+        PrinterStatus: 0,
+        Shared: false,
+        JobCount: 0
+      },
+      {
+        Name: "Zebra ZT411 Industrial",
+        DriverName: "ZDesigner ZT411-203dpi ZPL",
+        PortName: "192.168.50.54",
+        PrinterStatus: 0,
+        Shared: true,
+        JobCount: 0
+      },
+      {
+        Name: "RICOH SP 3710SF PCL 6",
+        DriverName: "RICOH SP 3710SF PCL 6",
+        PortName: "AMX-SOP",
+        PrinterStatus: 0,
+        Shared: false,
+        JobCount: 0
+      },
+      {
+        Name: "OneNote (Desktop)",
+        DriverName: "Send to Microsoft OneNote 16 Driver",
+        PortName: "nul:",
+        PrinterStatus: 0,
+        Shared: false,
+        JobCount: 0
+      }
+    ];
+
+    const systemPorts = [
+      { Name: "192.168.50.54", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.50.54", PortNumber: 9100 },
+      { Name: "192.168.88.229", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.88.229", PortNumber: 6101 },
+      { Name: "AMX-SOP", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.50.41", PortNumber: 9100 },
+      { Name: "ETIQUETA 1", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.50.3", PortNumber: 9100 },
+      { Name: "ETIQUETA 2", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.50.4", PortNumber: 9100 },
+      { Name: "JAH_192.168.088.229", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.088.229", PortNumber: 9100 },
+      { Name: "KRONOS_192.168.50.40", Description: "PortaTCP/IP Padrão", PrinterHostAddress: "192.168.50.40", PortNumber: 9100 },
+      { Name: "USB001", Description: "Porta de impressora virtual para USB", PrinterHostAddress: null, PortNumber: null },
+      { Name: "USB002", Description: "Porta de impressora virtual para USB", PrinterHostAddress: null, PortNumber: null },
+      { Name: "USB003", Description: "Porta de impressora virtual para USB", PrinterHostAddress: null, PortNumber: null },
+      { Name: "USB004", Description: "Porta de impressora virtual para USB", PrinterHostAddress: null, PortNumber: null },
+      { Name: "USB005", Description: "SATO WS408 SEPL", PrinterHostAddress: null, PortNumber: null },
+      { Name: "USB006", Description: "Porta de impressora virtual para USB", PrinterHostAddress: null, PortNumber: null },
+      { Name: "nul:", Description: "Local Port", PrinterHostAddress: null, PortNumber: null }
+    ];
+
+    const systemDrivers = [
+      { Name: "SATO WS408 SZPL", Manufacturer: "SATO", Provider: "Seagull", MajorVersion: 3, PrinterEnvironment: "Windows x64", Monitor: "Seagull V3 Network Monitor" },
+      { Name: "SATO WS408 SEPL", Manufacturer: "SATO", Provider: "Seagull", MajorVersion: 3, PrinterEnvironment: "Windows x64", Monitor: "Seagull V3 Network Monitor" },
+      { Name: "RICOH SP 3710SF PCL 6", Manufacturer: "RICOH", Provider: "RICOH", MajorVersion: 3, PrinterEnvironment: "Windows x64", Monitor: null },
+      { Name: "Generic / Text Only", Manufacturer: "Generic", Provider: "Microsoft", MajorVersion: 3, PrinterEnvironment: "Windows x64", Monitor: null },
+      { Name: "Send to Microsoft OneNote 16 Driver", Manufacturer: "Microsoft", Provider: "Microsoft", MajorVersion: 3, PrinterEnvironment: "Windows x64", Monitor: null }
+    ];
+
+    let printers = [...systemPrinters];
+    let selectedPrinterName = "SATO WS408 SEPL";
+    let printerConnectionStatus = "unknown"; // 'unknown' (gray), 'connecting' (amber), 'online' (green)
+    let isPrinterPopoverOpen = false;
+
+    function getSelectedPrinter() {
+      return printers.find(p => p.Name === selectedPrinterName) || printers[0];
+    }
+
+    function getPrinterPort(portName) {
+      return systemPorts.find(p => p.Name === portName) || { Name: portName, Description: portName, PrinterHostAddress: null, PortNumber: null };
+    }
+
+    function getPrinterEndpointDisplay(printer) {
+      const port = getPrinterPort(printer.PortName);
+      if (port.PrinterHostAddress) {
+        return `${port.PrinterHostAddress}${port.PortNumber ? ':' + port.PortNumber : ''}`;
+      }
+      return port.Name;
+    }
+
+    // DOM Selectors
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg) {
+      const toast = $('#toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast.timeout);
+      showToast.timeout = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function getSelectedRecord() {
+      return records.find(r => r.id === selectedRecordId) || records[0];
+    }
+
+    function getSelectedTemplate() {
+      return templates.find(t => t.id === selectedTemplateId) || templates[0];
+    }
+
+    /* --------------------------------------------------------------------------
+       Data Records Rendering & Event Delegation
+       -------------------------------------------------------------------------- */
+
+    function renderRecords() {
+      const list = $('#record-list');
+      const header = $('.record-list-header');
+      if (!list || !header) return;
+
+      // Render Header
+      header.innerHTML = tableColumns.map(col => `
+        <span data-col-key="${col.key}" title="Double-click to rename">${escapeHtml(col.name)}</span>
+      `).join('');
+
+      const term = searchTerm.trim().toLowerCase();
+      const filtered = records.filter((record) => {
+        if (!term) return true;
+        const haystack = tableColumns.map(col => record[col.key] || '').join(' ').toLowerCase();
+        return haystack.includes(term);
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div style="padding: 34px 16px; text-align: center; color: var(--foreground-subtle);">
+            <div style="font-size: 24px; margin-bottom: 8px;">⌕</div>
+            <div style="font-weight: 800; font-size: 13px; color: var(--foreground);">No records match</div>
+            <div style="margin-top: 4px; font-size: 11px;">Try adjusting your search terms.</div>
+          </div>
+        `;
+      } else {
+        list.innerHTML = filtered.map((record) => {
+          const isActive = record.id === selectedRecordId;
+          const cells = tableColumns.map(col => {
+            const isSku = col.key === 'sku';
+            return `<span class="record-cell ${isSku ? 'record-sku' : 'record-location'}" data-col-key="${col.key}">${escapeHtml(record[col.key] || '')}</span>`;
+          }).join('');
+          
+          return `
+            <button class="record-row ${isActive ? 'active' : ''}" type="button" data-record-id="${record.id}" aria-selected="${isActive}">
+              ${cells}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const countEl = $('#record-count');
+      if (countEl) countEl.textContent = `${filtered.length} of ${records.length} records`;
+
+      const selectedEl = $('#selected-count');
+      if (selectedEl) selectedEl.textContent = records.length ? '1 selected' : '0 selected';
+    }
+
+    // Attach delegated click listener to record list once
+    $('#record-list')?.addEventListener('click', (event) => {
+      // If clicking inside an input, don't trigger row selection
+      if (event.target.tagName === 'INPUT') return;
+
+      const row = event.target.closest('.record-row');
+      if (!row) return;
+      const id = Number(row.dataset.recordId);
+      if (!id) return;
+      
+      // Only show toast if selecting a DIFFERENT row, to avoid spamming on double-clicks
+      if (selectedRecordId !== id) {
+        selectedRecordId = id;
+        showToast('Record loaded into editor');
+        renderRecords();
+        renderBindingPreview();
+        renderTemplates();
+      }
+    });
+
+    // Attach double click listener for inline row cell editing
+    $('#record-list')?.addEventListener('dblclick', (event) => {
+      const cell = event.target.closest('.record-cell');
+      if (!cell) return;
+      
+      const row = cell.closest('.record-row');
+      const id = Number(row.dataset.recordId);
+      const colKey = cell.dataset.colKey;
+      
+      const record = records.find(r => r.id === id);
+      if (!record) return;
+
+      const currentVal = record[colKey] || '';
+      if (cell.querySelector('input')) return;
+      cell.innerHTML = `<input type="text" class="inline-edit-input" value="${escapeHtml(currentVal)}" style="width: 100%; border: 1px solid var(--teal-primary); outline: none; padding: 2px 4px; border-radius: 4px; font-family: inherit; font-size: inherit;">`;
+      
+      const input = cell.querySelector('input');
+      input.focus();
+      input.setSelectionRange(0, input.value.length);
+      
+      const save = () => {
+        record[colKey] = input.value;
+        renderRecords();
+        renderBindingPreview();
+        renderTemplates();
+      };
+      
+      input.addEventListener('blur', save, { once: true });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          input.blur();
+        } else if (e.key === 'Escape') {
+          renderRecords();
+        }
+      });
+    });
+
+    // Attach double click listener to column headers for renaming
+    $('.record-list-header')?.addEventListener('dblclick', (event) => {
+      const cell = event.target.closest('span[data-col-key]');
+      if (!cell) return;
+
+      const colKey = cell.dataset.colKey;
+      const col = tableColumns.find(c => c.key === colKey);
+      if (!col) return;
+
+      if (cell.querySelector('input')) return;
+
+      const currentVal = col.name || '';
+      cell.innerHTML = `<input type="text" class="inline-edit-input" value="${escapeHtml(currentVal)}" style="width: 100%; border: 1px solid var(--teal-primary); outline: none; padding: 2px 4px; border-radius: 4px; font-family: inherit; font-size: 10px; font-weight: 800; text-transform: uppercase; background: #ffffff; color: var(--foreground);">`;
+
+      const input = cell.querySelector('input');
+      input.focus();
+      input.setSelectionRange(0, input.value.length);
+
+      const save = () => {
+        const val = input.value.trim();
+        if (val) {
+          col.name = val;
+          showToast(`Column renamed to "${val}"`);
+        }
+        renderRecords();
+      };
+
+      input.addEventListener('blur', save, { once: true });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          input.blur();
+        } else if (e.key === 'Escape') {
+          renderRecords();
+        }
+      });
+    });
+
+    /* --------------------------------------------------------------------------
+       Templates Rendering & Event Delegation
+       -------------------------------------------------------------------------- */
+
+    function getTemplateGraphic(kind, record) {
+      const sku = escapeHtml(record?.sku || 'SKU-88213');
+      const loc = escapeHtml(record?.location || 'Aisle-02');
+      const batch = escapeHtml(record?.batch || 'B-24104');
+
+      if (kind === 'shipping') {
+        return `
+          <div class="paper-graphic shipping-graphic">
+            <div class="graphic-header-block">
+              <span class="carrier-badge">PRIQI EXPRESS</span>
+              <span class="priority-tag">PRI-4X6</span>
+            </div>
+            <div class="graphic-address-mock">
+              <div class="graphic-line wide"></div>
+              <div class="graphic-line medium"></div>
+              <div class="graphic-line narrow"></div>
+            </div>
+            <div class="graphic-divider"></div>
+            <div class="shipping-barcode-bars"></div>
+            <div class="graphic-footer-row">
+              <div class="qr-matrix-box"></div>
+              <div class="postal-code-box">
+                <span class="postal-num">98101-US</span>
+                <div class="graphic-line" style="width: 45px; height: 3px;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === 'barcode') {
+        return `
+          <div class="paper-graphic barcode-graphic">
+            <div class="barcode-sku-header">${sku}</div>
+            <div class="barcode-loc-sub">${loc}</div>
+            <div class="barcode-lines-dense"></div>
+            <div class="barcode-digits">* ${sku} *</div>
+          </div>
+        `;
+      }
+
+      // Product default
+      return `
+        <div class="paper-graphic product-graphic">
+          <div class="product-header-row">
+            <span class="prod-badge">PRODUCT SPEC</span>
+            <span class="prod-idx">#01</span>
+          </div>
+          <div class="product-sku-bold">${sku}</div>
+          <div class="product-specs-lines">
+            <div class="graphic-line wide"></div>
+            <div class="graphic-line medium"></div>
+          </div>
+          <div class="product-barcode-box">
+            <div class="product-barcode-bars"></div>
+          </div>
+          <div class="product-meta-row">
+            <span>${batch}</span>
+            <span>PRIQI IND.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTemplates() {
+      const list = $('#template-list');
+      if (!list) return;
+
+      const activeRecord = getSelectedRecord();
+
+      list.innerHTML = templates.map((template) => {
+        const isSelected = template.id === selectedTemplateId;
+        const graphic = getTemplateGraphic(template.kind, activeRecord);
+        return `
+          <div class="template-card ${isSelected ? 'selected' : ''}" data-template-id="${template.id}" role="button" tabindex="0">
+            <div class="preview-shell">
+              <button class="delete-template" type="button" data-delete-template-id="${template.id}" aria-label="Delete ${escapeHtml(template.name)}">
+                <i data-lucide="x"></i>
+              </button>
+              <div class="preview-paper ${template.kind}">
+                ${graphic}
+              </div>
+            </div>
+            <div class="template-meta">
+              <span class="template-name">${escapeHtml(template.name)}</span>
+              <span class="template-size">${escapeHtml(template.size)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      initIcons();
+    }
+
+    function removeTemplate(id) {
+      if (templates.length <= 1) {
+        showToast('Keep at least one template in the workspace');
+        return;
+      }
+      const templateToDelete = templates.find(t => t.id === id);
+      templates = templates.filter((template) => template.id !== id);
+      if (selectedTemplateId === id) {
+        selectedTemplateId = templates[0]?.id || 1;
+        const currentT = templates.find(t => t.id === selectedTemplateId);
+        if (currentT) {
+          zpl = currentT.zpl || templatePresets[currentT.kind]?.zpl || initialZpl;
+          const zplEditor = $('#zpl-editor');
+          if (zplEditor) zplEditor.value = zpl;
+          updateEditorStatsAndBindings();
+        }
+      }
+      showToast(`Template "${templateToDelete?.name || ''}" removed`);
+      renderTemplates();
+    }
+
+    function selectTemplate(id) {
+      if (!id || id === selectedTemplateId) return;
+      selectedTemplateId = id;
+      const template = templates.find(t => t.id === selectedTemplateId);
+      if (template) {
+        zpl = template.zpl || templatePresets[template.kind]?.zpl || initialZpl;
+        const zplEditor = $('#zpl-editor');
+        if (zplEditor) zplEditor.value = zpl;
+        updateEditorStatsAndBindings();
+        showToast(`${template.name} selected`);
+      }
+      renderTemplates();
+    }
+
+    // Attach delegated click and keydown listeners to template list once
+    const templateList = $('#template-list');
+    templateList?.addEventListener('click', (event) => {
+      const deleteBtn = event.target.closest('[data-delete-template-id]');
+      if (deleteBtn) {
+        event.stopPropagation();
+        const id = Number(deleteBtn.dataset.deleteTemplateId);
+        removeTemplate(id);
+        return;
+      }
+
+      const card = event.target.closest('.template-card');
+      if (!card) return;
+      const id = Number(card.dataset.templateId);
+      selectTemplate(id);
+    });
+
+    templateList?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+
+      const deleteBtn = event.target.closest('[data-delete-template-id]');
+      if (deleteBtn) {
+        event.preventDefault();
+        const id = Number(deleteBtn.dataset.deleteTemplateId);
+        removeTemplate(id);
+        return;
+      }
+
+      const card = event.target.closest('.template-card');
+      if (card) {
+        event.preventDefault();
+        const id = Number(card.dataset.templateId);
+        selectTemplate(id);
+      }
+    });
+
+    /* --------------------------------------------------------------------------
+       Editor: Decoupled Input, Lockstep Line Numbers & Variable Binding
+       -------------------------------------------------------------------------- */
+
+    function renderLineNumbers() {
+      const lineNumbers = $('#line-numbers');
+      if (!lineNumbers) return;
+
+      const lines = zpl.split('\n');
+      const count = lines.length || 1;
+      let html = '';
+      for (let i = 1; i <= count; i++) {
+        html += `<div class="line-num">${i}</div>`;
+      }
+      lineNumbers.innerHTML = html;
+
+      // Lockstep scroll synchronization immediately
+      const zplEditor = $('#zpl-editor');
+      if (zplEditor) {
+        lineNumbers.scrollTop = zplEditor.scrollTop;
+      }
+    }
+
+    function renderEditorMeta() {
+      const metaCount = $('#meta-count');
+      if (metaCount) {
+        const lineCount = zpl.split('\n').length;
+        metaCount.textContent = `${zpl.length} characters / ${lineCount} lines`;
+      }
+    }
+
+    function renderBindingPreview() {
+      const record = getSelectedRecord();
+      const bindingRecord = $('#binding-record');
+      if (!bindingRecord || !record) return;
+
+      bindingRecord.innerHTML = `
+        <span class="token-chip" title="Location token">
+          <span class="token-name">[LOC_NAME]</span>
+          <i data-lucide="arrow-right" class="token-arrow"></i>
+          <span class="token-val">${escapeHtml(record.location)}</span>
+        </span>
+        <span class="token-chip" title="SKU token">
+          <span class="token-name">[SKU_CODE]</span>
+          <i data-lucide="arrow-right" class="token-arrow"></i>
+          <span class="token-val">${escapeHtml(record.sku)}</span>
+        </span>
+        <span class="token-chip" title="Batch token">
+          <span class="token-name">[BATCH]</span>
+          <i data-lucide="arrow-right" class="token-arrow"></i>
+          <span class="token-val">${escapeHtml(record.batch)}</span>
+        </span>
+      `;
+      initIcons();
+    }
+
+    function highlightZpl(raw) {
+      if (!raw) return '';
+      const escaped = raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      return escaped.replace(/(\[[A-Za-z0-9_#\-]+\])|(\^FS)|(\^[A-Za-z][A-Za-z0-9]?|\~[A-Za-z][A-Za-z0-9]?)/g, (match, p1, p2, p3) => {
+        if (p1) {
+          return `<span class="token-macro">${p1}</span>`;
+        }
+        if (p2) {
+          return `<span class="token-delim">${p2}</span>`;
+        }
+        if (p3) {
+          return `<span class="token-cmd">${p3}</span>`;
+        }
+        return match;
+      });
+    }
+
+    function renderSyntaxHighlighting() {
+      const highlightCode = document.getElementById('zpl-highlight-code');
+      const zplEditor = document.getElementById('zpl-editor');
+      if (!highlightCode || !zplEditor) return;
+      const text = zplEditor.value;
+      highlightCode.innerHTML = highlightZpl(text) + (text.endsWith('\n') ? ' ' : '');
+    }
+
+    function updateEditorStatsAndBindings() {
+      renderLineNumbers();
+      renderEditorMeta();
+      renderBindingPreview();
+      renderSyntaxHighlighting();
+    }
+
+    function renderCopies(skipInputSync = false) {
+      copies = Math.max(1, Math.min(99, Number(copies) || 1));
+
+      const slider = $('#copies-slider');
+      const input = $('#copies-input');
+      const bubble = $('#copy-bubble');
+      const printBadge = $('#print-badge');
+      const hint = $('#copy-meta-hint');
+
+      if (slider && Number(slider.value) !== copies) {
+        slider.value = copies;
+      }
+
+      if (input && !skipInputSync && Number(input.value) !== copies) {
+        input.value = copies;
+      }
+
+      if (bubble) {
+        bubble.textContent = String(copies);
+      }
+
+      if (printBadge) {
+        printBadge.textContent = String(copies);
+      }
+
+      if (hint) {
+        hint.textContent = `${copies} ${copies === 1 ? 'label' : 'labels'}`;
+      }
+
+      // Update dynamic track gradient fill & bubble position
+      if (slider && bubble) {
+        const percent = ((copies - 1) / (99 - 1)) * 100;
+        slider.style.setProperty('--percent', `${percent}%`);
+
+        const sliderWidth = slider.offsetWidth || 120;
+        const thumbOffset = (percent / 100) * (sliderWidth - 18) + 9;
+        bubble.style.left = `${thumbOffset}px`;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       Printer Stations Combobox & Telemetry
+       -------------------------------------------------------------------------- */
+
+    function renderPrinterTelemetry() {
+      const printer = getSelectedPrinter();
+      if (!printer) return;
+
+      const nameEl = $('#selected-printer-name');
+      const endpointEl = $('#selected-printer-endpoint');
+      const statusDot = $('#printer-status-dot');
+      const statusText = $('#printer-status-text');
+      const testBtn = $('#test-printer-btn');
+
+      if (nameEl) nameEl.textContent = printer.Name;
+      if (endpointEl) endpointEl.textContent = getPrinterEndpointDisplay(printer);
+
+      if (statusDot) {
+        statusDot.className = 'status-dot ' + printerConnectionStatus;
+      }
+
+      if (statusText) {
+        if (printerConnectionStatus === 'online') {
+          statusText.textContent = 'Online';
+        } else if (printerConnectionStatus === 'connecting') {
+          statusText.textContent = 'Connecting...';
+        } else {
+          statusText.textContent = 'Unknown';
+        }
+      }
+
+      if (testBtn) {
+        testBtn.disabled = printerConnectionStatus === 'connecting';
+        if (printerConnectionStatus === 'connecting') {
+          testBtn.innerHTML = `<i data-lucide="loader-2" class="animate-spin"></i> <span>Connecting...</span>`;
+        } else {
+          testBtn.innerHTML = `<i data-lucide="plug-2"></i> <span>Test Printer</span>`;
+        }
+        initIcons();
+      }
+    }
+
+    function renderPrinterPopover() {
+      const list = $('#printer-option-list');
+      if (!list) return;
+
+      const countBadge = $('#printer-count-badge');
+      if (countBadge) countBadge.textContent = `${printers.length} available`;
+
+      list.innerHTML = printers.map((p) => {
+        const isSelected = p.Name === selectedPrinterName;
+        const endpoint = getPrinterEndpointDisplay(p);
+        return `
+          <button class="printer-option ${isSelected ? 'selected' : ''}" type="button" role="option" aria-selected="${isSelected}" data-printer-name="${escapeHtml(p.Name)}">
+            <div class="printer-option-top">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="printer-option-name">${escapeHtml(p.Name)}</span>
+                <span class="printer-option-badge">${escapeHtml(endpoint)}</span>
+              </div>
+              <i data-lucide="check" class="printer-option-check"></i>
+            </div>
+            <div class="printer-option-sub">
+              <span>Driver: ${escapeHtml(p.DriverName)}</span>
+              <span class="dot-sep">·</span>
+              <span>Port: ${escapeHtml(p.PortName)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      initIcons();
+    }
+
+    let testPrinterTimeout = null;
+    function testPrinter() {
+      if (printerConnectionStatus === 'connecting') return;
+      const printer = getSelectedPrinter();
+      const endpoint = getPrinterEndpointDisplay(printer);
+
+      printerConnectionStatus = 'connecting';
+      renderPrinterTelemetry();
+      showToast(`Testing connection to ${printer.Name} (${endpoint})...`);
+
+      clearTimeout(testPrinterTimeout);
+      testPrinterTimeout = setTimeout(() => {
+        printerConnectionStatus = 'online';
+        renderPrinterTelemetry();
+        showToast(`Printer connection verified: ${printer.Name} is Online!`);
+      }, 1000);
+    }
+
+    function getSelectedDataset() {
+      return datasets.find(d => d.id === selectedDatasetId) || datasets[0];
+    }
+
+    let isDatasetPopoverOpen = false;
+
+    function toggleDatasetPopover(force) {
+      const popover = $('#dataset-popover');
+      const trigger = $('#dataset-select-btn');
+      if (!popover || !trigger) return;
+
+      isDatasetPopoverOpen = typeof force === 'boolean' ? force : !isDatasetPopoverOpen;
+
+      if (isDatasetPopoverOpen) {
+        renderDatasetPopover();
+        popover.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+        const selectedBtn = popover.querySelector('.dataset-option.active') || popover.querySelector('.dataset-option');
+        selectedBtn?.focus();
+      } else {
+        popover.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function renderDatasetTelemetry() {
+      const ds = getSelectedDataset();
+      const nameEl = $('#selected-dataset-name');
+      const badgeEl = $('#selected-dataset-badge');
+      if (nameEl && ds) nameEl.textContent = ds.name;
+      if (badgeEl && ds) badgeEl.textContent = `${ds.records.length}`;
+    }
+
+    function renderDatasetPopover() {
+      const optionList = $('#dataset-option-list');
+      const headerCount = $('#dataset-count-header');
+      if (headerCount) headerCount.textContent = `${datasets.length} loaded`;
+      if (!optionList) return;
+
+      optionList.innerHTML = datasets.map(ds => {
+        const isActive = ds.id === selectedDatasetId;
+        return `
+          <button class="dataset-option ${isActive ? 'active' : ''}" type="button" data-dataset-id="${ds.id}" role="option" aria-selected="${isActive}">
+            <div class="dataset-option-info">
+              <span class="dataset-option-name">${escapeHtml(ds.name)}</span>
+              <span class="dataset-option-meta">${escapeHtml(ds.format)} · ${ds.records.length} records</span>
+            </div>
+            <i data-lucide="check" class="dataset-check"></i>
+          </button>
+        `;
+      }).join('');
+
+      initIcons();
+    }
+
+    function selectDataset(id) {
+      if (!id) return;
+      const targetDs = datasets.find(d => d.id === id);
+      if (!targetDs) return;
+
+      selectedDatasetId = id;
+      tableColumns = targetDs.columns;
+      records = targetDs.records;
+      selectedRecordId = records[0]?.id || null;
+
+      renderDatasetTelemetry();
+      renderDatasetPopover();
+      renderRecords();
+      renderBindingPreview();
+      renderTemplates();
+      showToast(`Switched to dataset "${targetDs.name}"`);
+    }
+
+    function syncActiveDataset() {
+      const ds = getSelectedDataset();
+      if (ds) {
+        ds.records = records;
+        ds.columns = tableColumns;
+      }
+    }
+
+    function togglePrinterPopover(force) {
+      const popover = $('#printer-popover');
+      const trigger = $('#printer-select-btn');
+      if (!popover || !trigger) return;
+
+      isPrinterPopoverOpen = typeof force === 'boolean' ? force : !isPrinterPopoverOpen;
+
+      if (isPrinterPopoverOpen) {
+        renderPrinterPopover();
+        popover.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+        const selectedBtn = popover.querySelector('.printer-option.selected') || popover.querySelector('.printer-option');
+        selectedBtn?.focus();
+      } else {
+        popover.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function renderAll() {
+      syncActiveDataset();
+      renderDatasetTelemetry();
+      renderDatasetPopover();
+      renderRecords();
+      renderTemplates();
+      renderPrinterTelemetry();
+      renderPrinterPopover();
+
+      const zplEditor = $('#zpl-editor');
+      if (zplEditor && zplEditor.value !== zpl) {
+        zplEditor.value = zpl;
+      }
+
+      updateEditorStatsAndBindings();
+      renderCopies();
+
+      const queueStatus = $('#queue-status');
+      if (queueStatus) queueStatus.textContent = notice;
+
+      initIcons();
+    }
+
+    /* --------------------------------------------------------------------------
+       Editor Lockstep Scroll Synchronization
+       -------------------------------------------------------------------------- */
+
+    const zplEditor = $('#zpl-editor');
+    const lineNumbers = $('#line-numbers');
+    const zplHighlight = $('#zpl-highlight');
+    if (zplEditor) {
+      zplEditor.addEventListener('scroll', () => {
+        if (lineNumbers) lineNumbers.scrollTop = zplEditor.scrollTop;
+        if (zplHighlight) {
+          zplHighlight.scrollTop = zplEditor.scrollTop;
+          zplHighlight.scrollLeft = zplEditor.scrollLeft;
+        }
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       Editor Input Handler: Zero Cursor Jump
+       Never re-assign zplEditor.value during input events!
+       -------------------------------------------------------------------------- */
+
+    zplEditor?.addEventListener('input', (event) => {
+      zpl = event.target.value;
+      // Sync current template's zpl copy
+      const currentTemplate = templates.find(t => t.id === selectedTemplateId);
+      if (currentTemplate) {
+        currentTemplate.zpl = zpl;
+      }
+      renderLineNumbers();
+      renderEditorMeta();
+      renderSyntaxHighlighting();
+    });
+
+    /* --------------------------------------------------------------------------
+       Reset & Copy Actions
+       -------------------------------------------------------------------------- */
+
+    function resetZpl() {
+      const currentT = getSelectedTemplate();
+      const defaultZpl = templatePresets[currentT.kind]?.zpl || initialZpl;
+      zpl = defaultZpl;
+      currentT.zpl = zpl;
+
+      const zplEditor = $('#zpl-editor');
+      if (zplEditor) zplEditor.value = zpl;
+
+      updateEditorStatsAndBindings();
+      showToast('Editor reset to template defaults');
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          console.warn('navigator.clipboard failed, attempting fallback', err);
+        }
+      }
+      // Resilient fallback for file:// or non-secure contexts
+      try {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        textArea.setAttribute('readonly', '');
+        document.body.appendChild(textArea);
+        textArea.select();
+        textArea.setSelectionRange(0, text.length);
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textArea);
+        return successful;
+      } catch (err) {
+        console.error('Fallback copy failed', err);
+        return false;
+      }
+    }
+
+    function copyZpl() {
+      copyToClipboard(zpl).then((success) => {
+        if (success) {
+          showToast('ZPL copied to clipboard');
+        } else {
+          showToast('Unable to access clipboard');
+        }
+      });
+    }
+
+    /* --------------------------------------------------------------------------
+       Source Record Management
+       -------------------------------------------------------------------------- */
+
+    function addRecord() {
+      const locInput = $('#new-location');
+      const skuInput = $('#new-sku');
+      const location = locInput?.value.trim();
+      const sku = skuInput?.value.trim();
+
+      if (!location) {
+        locInput?.focus();
+        showToast('Please enter a location');
+        return;
+      }
+      if (!sku) {
+        skuInput?.focus();
+        showToast('Please enter a SKU identifier');
+        return;
+      }
+
+      const newRecord = {
+        id: Date.now(),
+        location,
+        sku: sku.toUpperCase(),
+        batch: `B-${Math.floor(10000 + Math.random() * 90000)}`,
+        description: 'Manual record'
+      };
+
+      records.push(newRecord);
+      selectedRecordId = newRecord.id;
+
+      closeModal(document.getElementById('record-modal'));
+      if (locInput) locInput.value = '';
+      if (skuInput) skuInput.value = '';
+
+      showToast('Record added and selected');
+      renderAll();
+    }
+
+    function importFromFormat(format) {
+      const batchId = Math.floor(10000 + Math.random() * 90000);
+      const loc1 = format === 'SQLite' ? 'DB-Warehouse-A' : format === 'JSON' ? 'API-Node-01' : format === 'XML' ? 'SOAP-Endpoint-01' : format === 'XLSX' ? 'Sheet1-Row-12' : 'Aisle-11-Shelf-D';
+      const loc2 = format === 'SQLite' ? 'DB-Warehouse-B' : format === 'JSON' ? 'API-Node-02' : format === 'XML' ? 'SOAP-Endpoint-02' : format === 'XLSX' ? 'Sheet1-Row-13' : 'Pack-Station-04';
+
+      const newRec1 = {
+        id: Date.now(),
+        location: loc1,
+        sku: `SKU-${format.toUpperCase()}-01`,
+        batch: `B-${batchId}`,
+        description: `Imported from ${format}`
+      };
+      const newRec2 = {
+        id: Date.now() + 1,
+        location: loc2,
+        sku: `SKU-${format.toUpperCase()}-02`,
+        batch: `PK-${batchId + 1}`,
+        description: `Imported from ${format}`
+      };
+
+      // Fill in any custom dynamic user-added columns
+      tableColumns.forEach(col => {
+        if (!newRec1[col.key]) newRec1[col.key] = `${col.name} A`;
+        if (!newRec2[col.key]) newRec2[col.key] = `${col.name} B`;
+      });
+
+      const dsId = `ds_${Date.now()}`;
+      const dsName = `${format} Dataset`;
+      const newDataset = {
+        id: dsId,
+        name: dsName,
+        format: format,
+        columns: [...tableColumns],
+        records: [newRec1, newRec2]
+      };
+      datasets.push(newDataset);
+      selectDataset(dsId);
+      showToast(`Dataset "${dsName}" created with 2 records`);
+    }
+
+    function importCsv() {
+      importFromFormat('CSV');
+    }
+
+    /* --------------------------------------------------------------------------
+       Template Customization & Creation
+       -------------------------------------------------------------------------- */
+
+    function addTemplate() {
+      const nameInput = $('#new-template-name');
+      const kindSelect = $('#new-template-kind');
+      const sizeSelect = $('#new-template-size');
+
+      const name = nameInput?.value.trim();
+      if (!name) {
+        nameInput?.focus();
+        showToast('Please enter a template name');
+        return;
+      }
+
+      const kind = kindSelect?.value || 'product';
+      const size = sizeSelect?.value || (kind === 'shipping' ? '4 × 6 in' : kind === 'barcode' ? '2 × 1 in' : '3 × 2 in');
+      const preset = templatePresets[kind] || templatePresets.product;
+
+      const newTemplate = {
+        id: Date.now(),
+        name,
+        kind,
+        size,
+        zpl: preset.zpl
+      };
+
+      templates.push(newTemplate);
+      selectedTemplateId = newTemplate.id;
+      zpl = newTemplate.zpl;
+
+      const zplEditor = $('#zpl-editor');
+      if (zplEditor) zplEditor.value = zpl;
+
+      closeModal(document.getElementById('template-modal'));
+      if (nameInput) nameInput.value = '';
+
+      showToast(`Template "${name}" created`);
+      renderAll();
+    }
+
+    function duplicateCurrentTemplate() {
+      const current = getSelectedTemplate();
+      if (!current) {
+        showToast('No template selected to duplicate');
+        return;
+      }
+      const newId = Date.now();
+      const zplEditor = $('#zpl-editor');
+      const currentZpl = zplEditor ? zplEditor.value : (zpl || current.zpl || initialZpl);
+
+      const newTemplate = {
+        id: newId,
+        name: `${current.name} (Copy)`,
+        kind: current.kind || 'product',
+        size: current.size || '3 × 2 in',
+        zpl: currentZpl
+      };
+
+      templates.push(newTemplate);
+      selectedTemplateId = newTemplate.id;
+      zpl = newTemplate.zpl;
+      if (zplEditor) zplEditor.value = zpl;
+
+      renderAll();
+      showToast(`Template "${newTemplate.name}" duplicated`);
+    }
+
+    function saveCurrentTemplate() {
+      const current = getSelectedTemplate();
+      if (!current) {
+        showToast('No template selected to save');
+        return;
+      }
+      const zplEditor = $('#zpl-editor');
+      if (zplEditor) {
+        zpl = zplEditor.value;
+      }
+      current.zpl = zpl;
+      renderAll();
+      showToast(`Template "${current.name}" saved`);
+    }
+
+    // Auto-update dimension preset when kind changes
+    $('#new-template-kind')?.addEventListener('change', (e) => {
+      const sizeSelect = $('#new-template-size');
+      if (!sizeSelect) return;
+      if (e.target.value === 'shipping') {
+        sizeSelect.value = '4 × 6 in';
+      } else if (e.target.value === 'barcode') {
+        sizeSelect.value = '2 × 1 in';
+      } else if (e.target.value === 'product') {
+        sizeSelect.value = '3 × 2 in';
+      }
+    });
+
+    /* --------------------------------------------------------------------------
+       Action Deck: Copies Slider & Printing Dispatch
+       -------------------------------------------------------------------------- */
+
+    $('#copies-slider')?.addEventListener('input', (e) => {
+      copies = Math.max(1, Math.min(99, parseInt(e.target.value, 10) || 1));
+      renderCopies();
+    });
+
+    $('#copies-input')?.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (!isNaN(val)) {
+        copies = Math.max(1, Math.min(99, val));
+        renderCopies(true); // Don't wipe input text while typing
+      }
+    });
+
+    $('#copies-input')?.addEventListener('blur', () => {
+      renderCopies();
+    });
+
+    $('#copies-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        renderCopies();
+        $('#copies-input')?.blur();
+      }
+    });
+
+    function printLabels() {
+      if (isPrinting) return;
+      const record = getSelectedRecord();
+      if (!record) {
+        showToast('No record selected for print');
+        return;
+      }
+
+      isPrinting = true;
+      const printBtn = $('#print-btn');
+      const queueStatus = $('#queue-status');
+
+      if (printBtn) {
+        printBtn.classList.add('printing');
+        printBtn.disabled = true;
+      }
+
+      const printer = getSelectedPrinter();
+      notice = `Transmitting ${copies} ${copies === 1 ? 'label' : 'labels'} to ${printer.Name}...`;
+      if (queueStatus) queueStatus.textContent = notice;
+      showToast(notice);
+
+      setTimeout(() => {
+        isPrinting = false;
+        if (printBtn) {
+          printBtn.classList.remove('printing');
+          printBtn.disabled = false;
+        }
+        notice = `Job sent: ${copies} ${copies === 1 ? 'label' : 'labels'} printed`;
+        if (queueStatus) queueStatus.textContent = notice;
+        showToast(notice);
+
+        setTimeout(() => {
+          notice = 'Ready to print';
+          if (queueStatus) queueStatus.textContent = notice;
+        }, 3500);
+      }, 1200);
+    }
+
+    /* --------------------------------------------------------------------------
+       Modal Accessibility (Escape key, Backdrop click, and Focus Management)
+       -------------------------------------------------------------------------- */
+
+    function openModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const input = modal.querySelector('input, select, button:not(.close-modal)');
+      if (input) input.focus();
+    }
+
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.classList.add('hidden');
+    }
+
+    // Dismiss modals when clicking outer backdrop
+    $$('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) {
+          closeModal(backdrop);
+        }
+      });
+    });
+
+    // Dismiss modals with Escape key
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        $$('.modal-backdrop:not(.hidden)').forEach((modal) => {
+          closeModal(modal);
+        });
+      }
+    });
+
+    // Close button event listeners
+    $$('[data-close]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const targetId = button.dataset.close;
+        const modal = document.getElementById(targetId);
+        if (modal) closeModal(modal);
+      });
+    });
+
+    // Modal open buttons
+    $('#add-record-btn')?.addEventListener('click', () => {
+      const newId = Date.now();
+      const newRecord = { id: newId };
+      tableColumns.forEach(col => {
+        newRecord[col.key] = '';
+      });
+      records.push(newRecord);
+      selectedRecordId = newId;
+      renderRecords();
+      renderBindingPreview();
+      renderTemplates();
+      showToast('Empty row added. Double-click any cell to edit.');
+      setTimeout(() => {
+        const list = $('#record-list');
+        if (list) list.scrollTop = list.scrollHeight;
+      }, 10);
+    });
+    
+    $('.add-col-rail')?.addEventListener('click', () => {
+      const nextIdx = tableColumns.length + 1;
+      const newKey = `col_${Date.now()}`;
+      const newName = `Column ${nextIdx}`;
+      tableColumns.push({ key: newKey, name: newName });
+      renderRecords();
+      showToast(`Added "${newName}". Double-click header to rename.`);
+    });
+
+    $('#new-template-btn')?.addEventListener('click', () => openModal($('#template-modal')));
+
+    // Enter key submission on modal inputs
+    $('#new-location')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addRecord();
+      }
+    });
+
+    $('#new-sku')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addRecord();
+      }
+    });
+
+    $('#new-template-name')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addTemplate();
+      }
+    });
+
+    /* --------------------------------------------------------------------------
+       General Event Listeners
+       -------------------------------------------------------------------------- */
+
+    /* --------------------------------------------------------------------------
+       Import Data Modal Logic (Upload, Paste Contents, Paste URL)
+       -------------------------------------------------------------------------- */
+
+    const importDataModal = document.getElementById('import-data-modal');
+    const importDataBtn = document.getElementById('import-data-btn');
+    const importDropzone = document.getElementById('import-dropzone');
+    const importFileInput = document.getElementById('import-file-input');
+    const fileChosenLabel = document.getElementById('file-chosen-label');
+    const importText = document.getElementById('import-text');
+    const detectHint = document.getElementById('detect-hint');
+    const confirmImportBtn = document.getElementById('confirm-import-btn');
+
+    let uploadedFile = null;
+    let detectedFormat = 'auto';
+
+    importDataBtn?.addEventListener('click', () => {
+      openModal(importDataModal);
+    });
+
+    // Dropzone interaction
+    importDropzone?.addEventListener('click', (e) => {
+      if (e.target !== importFileInput) {
+        importFileInput?.click();
+      }
+    });
+
+    importDropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      importDropzone.classList.add('dragover');
+    });
+
+    importDropzone?.addEventListener('dragleave', () => {
+      importDropzone.classList.remove('dragover');
+    });
+
+    importDropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      importDropzone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImportFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    importFileInput?.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleImportFile(e.target.files[0]);
+      }
+    });
+
+    function handleImportFile(file) {
+      if (!file) return;
+      uploadedFile = file;
+      const sizeKb = (file.size / 1024).toFixed(1);
+      if (fileChosenLabel) {
+        fileChosenLabel.textContent = `${file.name} (${sizeKb} KB)`;
+      }
+
+      // Check if text-based file
+      const name = file.name.toLowerCase();
+      if (name.endsWith('.json') || name.endsWith('.xml') || name.endsWith('.csv') || name.endsWith('.txt')) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          if (importText) {
+            importText.value = event.target.result || '';
+            detectInputFormat(importText.value);
+          }
+        };
+        reader.readAsText(file);
+      } else {
+        // Binary or spreadsheet like .xlsx, .sqlite, .db
+        if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+          setFormatPill('csv');
+          if (detectHint) detectHint.textContent = `Spreadsheet file selected: ${file.name}. Ready to import.`;
+        } else if (name.endsWith('.sqlite') || name.endsWith('.db')) {
+          setFormatPill('auto');
+          if (detectHint) detectHint.textContent = `SQLite database file selected: ${file.name}. Ready to import.`;
+        }
+      }
+    }
+
+    function setFormatPill(format) {
+      detectedFormat = format;
+      const pills = ['auto', 'json', 'xml', 'csv', 'url'];
+      pills.forEach((p) => {
+        const el = document.getElementById('pill-' + p);
+        if (el) {
+          if (p === format) {
+            el.classList.add('active');
+          } else {
+            el.classList.remove('active');
+          }
+        }
+      });
+    }
+
+    function detectInputFormat(val) {
+      const trimmed = (val || '').trim();
+      if (!trimmed) {
+        setFormatPill('auto');
+        if (detectHint) detectHint.textContent = 'Auto-detection active: type or paste to see parsed format.';
+        return;
+      }
+
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        setFormatPill('url');
+        if (detectHint) detectHint.textContent = 'Detected: Remote URL endpoint.';
+      } else if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        setFormatPill('json');
+        if (detectHint) detectHint.textContent = 'Detected: JSON data structure.';
+      } else if (trimmed.startsWith('<')) {
+        setFormatPill('xml');
+        if (detectHint) detectHint.textContent = 'Detected: XML document payload.';
+      } else {
+        setFormatPill('csv');
+        if (detectHint) detectHint.textContent = 'Detected: Delimited CSV rows.';
+      }
+    }
+
+    importText?.addEventListener('input', (e) => {
+      detectInputFormat(e.target.value);
+    });
+
+    confirmImportBtn?.addEventListener('click', () => {
+      const text = importText?.value.trim() || '';
+      let format = detectedFormat === 'auto' ? 'CSV' : detectedFormat.toUpperCase();
+      let importedCount = 0;
+
+      if (text.startsWith('http://') || text.startsWith('https://')) {
+        format = 'URL';
+        const batchId = Math.floor(10000 + Math.random() * 90000);
+        const domain = text.replace(/^https?:\/\//, '').split('/')[0] || 'endpoint';
+        const newRecords = [
+          {
+            id: Date.now(),
+            location: `API-${domain.substring(0, 10)}-01`,
+            sku: 'SKU-REMOTE-A1',
+            batch: `NET-${batchId}`,
+            description: `Fetched from ${domain}`
+          },
+          {
+            id: Date.now() + 1,
+            location: `API-${domain.substring(0, 10)}-02`,
+            sku: 'SKU-REMOTE-A2',
+            batch: `NET-${batchId + 1}`,
+            description: `Fetched from ${domain}`
+          }
+        ];
+        tableColumns.forEach((col) => {
+          if (!newRecords[0][col.key]) newRecords[0][col.key] = `${col.name} Online`;
+          if (!newRecords[1][col.key]) newRecords[1][col.key] = `${col.name} Online`;
+        });
+        records.push(...newRecords);
+        selectedRecordId = newRecords[0].id;
+        importedCount = newRecords.length;
+      } else if (text.startsWith('[') || text.startsWith('{')) {
+        format = 'JSON';
+        try {
+          const parsed = JSON.parse(text);
+          const array = Array.isArray(parsed) ? parsed : [parsed];
+          const newRecords = array.slice(0, 50).map((item, idx) => {
+            const rec = {
+              id: Date.now() + idx,
+              location: item.location || item.loc || item.bin || item.warehouse || `Loc-JSON-${idx + 1}`,
+              sku: (item.sku || item.code || item.item_id || `SKU-JSON-${idx + 1}`).toString().toUpperCase(),
+              batch: item.batch || `B-${Math.floor(10000 + Math.random() * 90000)}`,
+              description: item.description || item.desc || item.name || 'Imported via JSON'
+            };
+            tableColumns.forEach((col) => {
+              if (item[col.key] !== undefined) rec[col.key] = String(item[col.key]);
+              else if (!rec[col.key]) rec[col.key] = '';
+            });
+            return rec;
+          });
+          if (newRecords.length) {
+            records.push(...newRecords);
+            selectedRecordId = newRecords[0].id;
+            importedCount = newRecords.length;
+          }
+        } catch (err) {
+          importFromFormat('JSON');
+          closeModal(importDataModal);
+          return;
+        }
+      } else if (text.startsWith('<')) {
+        format = 'XML';
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(text, 'text/xml');
+          const nodes = xmlDoc.querySelectorAll('item, record, row, entry');
+          const nodeArray = nodes.length ? Array.from(nodes) : [xmlDoc.documentElement];
+          const newRecords = nodeArray.slice(0, 50).map((node, idx) => {
+            const loc = node.querySelector('location, loc, bin')?.textContent || node.getAttribute('location') || `XML-Bay-${idx + 1}`;
+            const sku = (node.querySelector('sku, code, id')?.textContent || node.getAttribute('sku') || `SKU-XML-${idx + 1}`).toUpperCase();
+            const rec = {
+              id: Date.now() + idx,
+              location: loc,
+              sku: sku,
+              batch: `XML-${Math.floor(10000 + Math.random() * 90000)}`,
+              description: 'Imported via XML'
+            };
+            tableColumns.forEach((col) => {
+              if (!rec[col.key]) rec[col.key] = '';
+            });
+            return rec;
+          });
+          records.push(...newRecords);
+          selectedRecordId = newRecords[0].id;
+          importedCount = newRecords.length;
+        } catch (err) {
+          importFromFormat('XML');
+          closeModal(importDataModal);
+          return;
+        }
+      } else if (text.length > 0) {
+        format = 'CSV';
+        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length > 0) {
+          const newRecords = lines.slice(0, 50).map((line, idx) => {
+            const parts = line.split(/[,;\t]/).map((p) => p.trim());
+            const rec = {
+              id: Date.now() + idx,
+              location: parts[0] || `Shelf-CSV-${idx + 1}`,
+              sku: (parts[1] || `SKU-CSV-${idx + 1}`).toUpperCase(),
+              batch: parts[2] || `CSV-${Math.floor(10000 + Math.random() * 90000)}`,
+              description: parts[3] || 'Imported via CSV'
+            };
+            tableColumns.forEach((col, cIdx) => {
+              if (parts[cIdx] !== undefined) rec[col.key] = parts[cIdx];
+              else if (!rec[col.key]) rec[col.key] = '';
+            });
+            return rec;
+          });
+          records.push(...newRecords);
+          selectedRecordId = newRecords[0].id;
+          importedCount = newRecords.length;
+        }
+      } else if (uploadedFile) {
+        const fname = uploadedFile.name.toLowerCase();
+        const fFormat = fname.endsWith('.sqlite') || fname.endsWith('.db') ? 'SQLite' : fname.endsWith('.xlsx') || fname.endsWith('.xls') ? 'XLSX' : 'File';
+        importFromFormat(fFormat);
+        closeModal(importDataModal);
+        return;
+      } else {
+        importFromFormat('Dataset');
+        closeModal(importDataModal);
+        return;
+      }
+
+      if (importedCount > 0) {
+        const dsId = `ds_${Date.now()}`;
+        const dsName = uploadedFile ? uploadedFile.name : `${format} Batch (${importedCount} items)`;
+        const importedRecords = records.slice(-importedCount);
+        const newDataset = {
+          id: dsId,
+          name: dsName,
+          format: format,
+          columns: [...tableColumns],
+          records: importedRecords
+        };
+        datasets.push(newDataset);
+        selectDataset(dsId);
+      }
+
+      renderAll();
+      showToast(`${importedCount} records successfully imported into new dataset!`);
+      closeModal(importDataModal);
+
+      // Reset modal inputs for next use
+      if (importText) importText.value = '';
+      if (fileChosenLabel) fileChosenLabel.textContent = 'Click to browse or drop file here';
+      if (importFileInput) importFileInput.value = '';
+      setFormatPill('auto');
+      uploadedFile = null;
+    });
+
+    /* --------------------------------------------------------------------------
+       Import Template Modal Logic & File Handlers
+       -------------------------------------------------------------------------- */
+
+    const importTemplateModal = document.getElementById('import-template-modal');
+    const importTemplateDropzone = document.getElementById('import-template-dropzone');
+    const importTemplateFileInput = document.getElementById('import-template-file-input');
+    const templateFileChosenLabel = document.getElementById('template-file-chosen-label');
+    const importTemplateText = document.getElementById('import-template-text');
+    const detectTemplateHint = document.getElementById('detect-template-hint');
+    const confirmImportTemplateBtn = document.getElementById('confirm-import-template-btn');
+
+    let detectedTemplateFormat = 'auto';
+    let uploadedTemplateFile = null;
+
+    $('#import-template-file')?.addEventListener('click', () => {
+      openModal(importTemplateModal);
+      importTemplateText?.focus();
+    });
+
+    importTemplateDropzone?.addEventListener('click', () => {
+      importTemplateFileInput?.click();
+    });
+
+    importTemplateDropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      importTemplateDropzone.classList.add('dragover');
+    });
+
+    importTemplateDropzone?.addEventListener('dragleave', () => {
+      importTemplateDropzone.classList.remove('dragover');
+    });
+
+    importTemplateDropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      importTemplateDropzone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImportTemplateFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    importTemplateFileInput?.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleImportTemplateFile(e.target.files[0]);
+      }
+    });
+
+    function handleImportTemplateFile(file) {
+      if (!file) return;
+      uploadedTemplateFile = file;
+      const sizeKb = (file.size / 1024).toFixed(1);
+      if (templateFileChosenLabel) {
+        templateFileChosenLabel.textContent = `${file.name} (${sizeKb} KB)`;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (importTemplateText) {
+          importTemplateText.value = event.target.result || '';
+          detectTemplateFormat(importTemplateText.value, file.name);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function setTemplateFormatPill(format) {
+      detectedTemplateFormat = format;
+      const pills = ['auto', 'zpl', 'epl', 'prn', 'txt', 'url'];
+      pills.forEach((p) => {
+        const el = document.getElementById('tpl-pill-' + p);
+        if (el) {
+          if (p === format) el.classList.add('active');
+          else el.classList.remove('active');
+        }
+      });
+    }
+
+    function detectTemplateFormat(val, filename) {
+      const trimmed = (val || '').trim();
+      const name = (filename || (uploadedTemplateFile ? uploadedTemplateFile.name : '')).toLowerCase();
+
+      if (!trimmed) {
+        setTemplateFormatPill('auto');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Auto-detection active: paste template commands to identify printer language.';
+        return;
+      }
+
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        setTemplateFormatPill('url');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Detected: Remote template URL endpoint.';
+        return;
+      }
+
+      if (name.endsWith('.zpl') || trimmed.includes('^XA') || trimmed.includes('^XZ') || trimmed.includes('^FO') || trimmed.includes('^FD')) {
+        setTemplateFormatPill('zpl');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Detected: Zebra ZPL II label format.';
+      } else if (name.endsWith('.epl') || /^[NqAQB]\b/m.test(trimmed) || trimmed.includes('\nP1\n') || trimmed.includes('\r\nP1\r\n')) {
+        setTemplateFormatPill('epl');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Detected: Eltron EPL label format.';
+      } else if (name.endsWith('.prn')) {
+        setTemplateFormatPill('prn');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Detected: Raw PRN printer command stream.';
+      } else if (name.endsWith('.txt')) {
+        setTemplateFormatPill('txt');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Detected: Plain text template commands.';
+      } else {
+        setTemplateFormatPill('zpl');
+        if (detectTemplateHint) detectTemplateHint.textContent = 'Interpreting as Zebra ZPL label template.';
+      }
+    }
+
+    importTemplateText?.addEventListener('input', (e) => {
+      detectTemplateFormat(e.target.value);
+    });
+
+    ['auto', 'zpl', 'epl', 'prn', 'txt', 'url'].forEach((p) => {
+      document.getElementById('tpl-pill-' + p)?.addEventListener('click', () => {
+        setTemplateFormatPill(p);
+        if (detectTemplateHint) {
+          detectTemplateHint.textContent = p === 'auto' ? 'Auto-detection active.' : `Manual format set to ${p.toUpperCase()}.`;
+        }
+      });
+    });
+
+    confirmImportTemplateBtn?.addEventListener('click', () => {
+      const text = importTemplateText?.value.trim() || '';
+      if (!text && !uploadedTemplateFile) {
+        showToast('Please upload a template file or paste template code');
+        return;
+      }
+
+      let templateZpl = text;
+      let format = detectedTemplateFormat === 'auto' ? 'ZPL' : detectedTemplateFormat.toUpperCase();
+
+      if (text.startsWith('http://') || text.startsWith('https://')) {
+        format = 'URL';
+        const domain = text.replace(/^https?:\/\//, '').split('/')[0] || 'remote';
+        templateZpl = `^XA
+^PW609
+^LL406
+^FO50,40^A0N,32,32^FDRemote Source: ${domain}^FS
+^FO50,90^A0N,40,40^FDLocation: [LOC_NAME]^FS
+^FO50,150^A0N,34,34^FDSKU: [SKU_CODE]^FS
+^FO50,210^BY3^BCN,85,Y,N,N^FD[SKU_CODE]^FS
+^FO50,330^A0N,22,22^FDBatch: [BATCH] | Online Model^FS
+^XZ`;
+      } else if (format === 'EPL') {
+        templateZpl = `^XA
+^PW609
+^LL406
+^FO40,40^A0N,34,34^FDConverted from EPL: [SKU_CODE]^FS
+^FO40,90^A0N,28,28^FDLoc: [LOC_NAME] | Batch: [BATCH]^FS
+^FO40,150^BY2^BCN,80,Y,N,N^FD[SKU_CODE]^FS
+^XZ`;
+      } else if (!templateZpl) {
+        templateZpl = templatePresets.product.zpl;
+      }
+
+      let kind = 'product';
+      let size = '3 × 2 in';
+      if (templateZpl.includes('^PW406') || templateZpl.includes('203') || templateZpl.includes('2 × 1')) {
+        kind = 'barcode';
+        size = '2 × 1 in';
+      } else if (templateZpl.includes('4 × 6') || templateZpl.includes('1218') || templateZpl.includes('812')) {
+        kind = 'shipping';
+        size = '4 × 6 in';
+      }
+
+      const tplName = uploadedTemplateFile
+        ? uploadedTemplateFile.name.replace(/\.[^/.]+$/, '')
+        : `${format} Template ${templates.length + 1}`;
+
+      const newTemplate = {
+        id: Date.now(),
+        name: tplName,
+        kind: kind,
+        size: size,
+        zpl: templateZpl
+      };
+
+      templates.push(newTemplate);
+      selectedTemplateId = newTemplate.id;
+      zpl = newTemplate.zpl;
+
+      const zplEditor = $('#zpl-editor');
+      if (zplEditor) zplEditor.value = zpl;
+
+      renderAll();
+      showToast(`Template "${newTemplate.name}" successfully imported!`);
+      closeModal(importTemplateModal);
+
+      // Reset modal inputs
+      if (importTemplateText) importTemplateText.value = '';
+      if (templateFileChosenLabel) templateFileChosenLabel.textContent = 'Click to browse or drop template file here';
+      if (importTemplateFileInput) importTemplateFileInput.value = '';
+      setTemplateFormatPill('auto');
+      uploadedTemplateFile = null;
+    });
+    $('#editor-copy-btn')?.addEventListener('click', duplicateCurrentTemplate);
+    $('#editor-save-btn')?.addEventListener('click', saveCurrentTemplate);
+    $('#reset-zpl')?.addEventListener('click', resetZpl);
+    $('#copy-zpl')?.addEventListener('click', copyZpl);
+    $('#print-btn')?.addEventListener('click', printLabels);
+
+    $('#record-search')?.addEventListener('input', (event) => {
+      searchTerm = event.target.value;
+      renderRecords();
+    });
+
+    $('#refresh-templates')?.addEventListener('click', () => {
+      showToast('Templates refreshed');
+      renderTemplates();
+    });
+
+    $('#save-record')?.addEventListener('click', addRecord);
+    $('#save-template')?.addEventListener('click', addTemplate);
+
+    /* --------------------------------------------------------------------------
+       Printer Combobox & Test Connection Event Listeners
+       -------------------------------------------------------------------------- */
+
+    $('#printer-select-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePrinterPopover();
+    });
+
+    $('#test-printer-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      testPrinter();
+    });
+
+    $('#printer-option-list')?.addEventListener('click', (e) => {
+      const option = e.target.closest('.printer-option');
+      if (!option) return;
+      const printerName = option.dataset.printerName;
+      if (printerName) {
+        selectedPrinterName = printerName;
+        printerConnectionStatus = 'unknown'; // Reset status to Unknown when switching printers
+        showToast(`Target switched to ${printerName}`);
+        renderPrinterTelemetry();
+        renderPrinterPopover();
+        togglePrinterPopover(false);
+        $('#printer-select-btn')?.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isPrinterPopoverOpen && !e.target.closest('#printer-combobox')) {
+        togglePrinterPopover(false);
+      }
+    });
+
+    $('#printer-combobox')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isPrinterPopoverOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePrinterPopover(false);
+        $('#printer-select-btn')?.focus();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!isPrinterPopoverOpen) {
+          e.preventDefault();
+          togglePrinterPopover(true);
+        } else {
+          e.preventDefault();
+          const options = [...$$('#printer-option-list .printer-option')];
+          if (options.length === 0) return;
+          const activeIndex = options.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            const next = options[(activeIndex + 1) % options.length];
+            next?.focus();
+          } else {
+            const prev = options[(activeIndex - 1 + options.length) % options.length];
+            prev?.focus();
+          }
+        }
+      }
+    });
+
+    $('#dataset-select-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDatasetPopover();
+    });
+
+    $('#dataset-option-list')?.addEventListener('click', (e) => {
+      const option = e.target.closest('.dataset-option');
+      if (!option) return;
+      const datasetId = option.dataset.datasetId;
+      if (datasetId) {
+        selectDataset(datasetId);
+        toggleDatasetPopover(false);
+        $('#dataset-select-btn')?.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isDatasetPopoverOpen && !e.target.closest('#dataset-combobox')) {
+        toggleDatasetPopover(false);
+      }
+    });
+
+    $('#dataset-combobox')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isDatasetPopoverOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleDatasetPopover(false);
+        $('#dataset-select-btn')?.focus();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!isDatasetPopoverOpen) {
+          e.preventDefault();
+          toggleDatasetPopover(true);
+        } else {
+          e.preventDefault();
+          const options = [...$$('#dataset-option-list .dataset-option')];
+          if (options.length === 0) return;
+          const activeIndex = options.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            const next = options[(activeIndex + 1) % options.length];
+            next?.focus();
+          } else {
+            const prev = options[(activeIndex - 1 + options.length) % options.length];
+            prev?.focus();
+          }
+        }
+      }
+    });
+
+    function initIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    // Initial Render
+    renderAll();
+    window.addEventListener('load', () => {
+      initIcons();
+      renderCopies();
+    });
+    window.addEventListener('resize', () => renderCopies());
+  </script>
+</body>
+
+</html>
