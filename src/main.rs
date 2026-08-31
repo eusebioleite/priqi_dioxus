@@ -1,38 +1,56 @@
+#![allow(non_snake_case)]
+
 use dioxus::prelude::*;
 
-const FAVICON: Asset = asset!("/assets/favicon.ico");
+mod components;
+mod state;
+
+use components::topbar::TopBar;
+use state::AppState;
+
 const MAIN_CSS: Asset = asset!("/assets/main.css");
-const HEADER_SVG: Asset = asset!("/assets/header.svg");
-const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 fn main() {
-    dioxus::launch(App);
+    let icon_rgba = image::load_from_memory(include_bytes!("../assets/resources/icons/128x128.png"))
+        .unwrap()
+        .into_rgba8();
+    let icon_width = icon_rgba.width();
+    let icon_height = icon_rgba.height();
+    let icon = dioxus::desktop::tao::window::Icon::from_rgba(icon_rgba.into_raw(), icon_width, icon_height).unwrap();
+
+    dioxus::LaunchBuilder::new()
+        .with_cfg(desktop! {
+            dioxus::desktop::Config::new().with_window(
+                dioxus::desktop::WindowBuilder::new()
+                    .with_title("Priqi")
+                    .with_decorations(false)
+                    .with_window_icon(Some(icon))
+            )
+        })
+        .launch(|| rsx! {
+            App {}
+        });
 }
 
 #[component]
 fn App() -> Element {
-    rsx! {
-        document::Link { rel: "icon", href: FAVICON }
-        document::Link { rel: "stylesheet", href: MAIN_CSS } document::Link { rel: "stylesheet", href: TAILWIND_CSS }
-        Hero {}
+    // Provide our global AppState
+    use_context_provider(|| Signal::new(AppState::new()));
 
-    }
-}
-
-#[component]
-pub fn Hero() -> Element {
     rsx! {
-        div {
-            id: "hero",
-            img { src: HEADER_SVG, id: "header" }
-            div { id: "links",
-                a { href: "https://dioxuslabs.com/learn/0.7/", "📚 Learn Dioxus" }
-                a { href: "https://dioxuslabs.com/awesome", "🚀 Awesome Dioxus" }
-                a { href: "https://github.com/dioxus-community/", "📡 Community Libraries" }
-                a { href: "https://github.com/DioxusLabs/sdk", "⚙️ Dioxus Development Kit" }
-                a { href: "https://marketplace.visualstudio.com/items?itemName=DioxusLabs.dioxus", "💫 VSCode Extension" }
-                a { href: "https://discord.gg/XgGxMSkvUM", "👋 Community Discord" }
+        style { dangerous_inner_html: include_str!("../assets/main.css") }
+        style { dangerous_inner_html: "@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');" }
+        div { class: "app-shell",
+            TopBar {}
+            main { class: "page",
+                div { class: "workspace-grid",
+                    components::data_panel::DataPanel {}
+                    components::editor_panel::EditorPanel {}
+                    components::templates_panel::TemplatesPanel {}
+                }
+                components::action_deck::ActionDeck {}
             }
         }
+        components::modals::Modals {}
     }
 }

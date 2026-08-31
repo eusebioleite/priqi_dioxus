@@ -239,6 +239,59 @@
       color: #9ac2b9;
     }
 
+    /* Window Action Buttons */
+    .window-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .window-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--btn-radius);
+      border: none;
+      background: transparent;
+      color: var(--foreground-muted);
+      cursor: pointer;
+      transition: all 0.14s ease-in-out;
+      outline: none;
+    }
+
+    .window-action-btn:hover {
+      background: var(--bg);
+      color: var(--foreground);
+    }
+
+    .window-action-btn:active {
+      transform: translateY(1px);
+    }
+
+    .window-action-btn:focus-visible {
+      outline: 2px solid var(--teal-primary);
+      outline-offset: 1px;
+    }
+
+    .window-action-btn i,
+    .window-action-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
+    }
+
+    .window-action-btn.window-btn-close:hover {
+      background: var(--status-err-bg);
+      color: var(--status-err);
+    }
+
+    .window-action-btn.window-btn-close:active {
+      background: #fecaca;
+    }
+
     /* Page Container */
     .page {
       max-width: 1640px;
@@ -742,7 +795,7 @@
 
     /* Column 1: Data Panel */
     .search-wrap {
-      padding: 14px 16px 0;
+      border-radius: 0px;
     }
 
     .search-box {
@@ -753,11 +806,11 @@
 
     .search-box input {
       width: 100%;
-      height: 38px;
-      border: 1px solid var(--input-border);
+      height: 100%;
+      border: none;
       background: #ffffff;
-      border-radius: 9px;
-      padding: 0 36px 0 34px;
+      border-radius: 0px;
+      padding: 10px 36px 10px 34px;
       font-size: 12px;
       color: var(--foreground);
       outline: none;
@@ -801,9 +854,11 @@
       flex: 1;
       display: flex;
       flex-direction: row;
-      margin-top: 12px;
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
+      border-top: 1px solid var(--card-border);
+      border-left: 0px solid var(--card-border);
+      border-bottom: 1px solid var(--card-border);
+      border-right: 0px solid var(--card-border);
+      border-radius: 0px;
       background: #ffffff;
       overflow: hidden;
     }
@@ -811,6 +866,7 @@
     .table-main {
       flex: 1;
       display: flex;
+      border-radius: 0px;
       flex-direction: column;
       min-height: 0;
       height: 100%;
@@ -964,8 +1020,9 @@
     }
 
     .footer-meta-wrap {
-      margin-top: 12px;
-      padding: 0 4px;
+      margin-top: 8px;
+      margin-bottom: 5px;
+      padding: 0 6px;
     }
 
     .footer-meta {
@@ -976,7 +1033,9 @@
       color: var(--foreground-muted);
       font-weight: 600;
     }
-
+    #record-count {
+      margin-bottom: 4px;
+    }
     .selection-pill {
       background: var(--teal-tint);
       color: var(--teal-hover);
@@ -2486,6 +2545,17 @@
           </div>
         </div>
       </div>
+      <div class="window-actions" id="window-actions">
+        <button class="window-action-btn" id="win-min-btn" title="Minimize" aria-label="Minimize Window" type="button">
+          <i data-lucide="chevron-down"></i>
+        </button>
+        <button class="window-action-btn" id="win-max-btn" title="Maximize" aria-label="Maximize Window" type="button">
+          <i data-lucide="maximize"></i>
+        </button>
+        <button class="window-action-btn window-btn-close" id="win-close-btn" title="Close" aria-label="Close Window" type="button">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
     </header>
 
     <!-- Main Workspace -->
@@ -2503,13 +2573,11 @@
                     <span class="meta-label">Datasets</span>
                     <span class="dataset-name" id="selected-dataset-name">Default Inventory</span>
                   </div>
-                  <span class="dataset-count-badge" id="selected-dataset-badge">5</span>
                   <i data-lucide="chevron-down" class="combobox-chevron"></i>
                 </button>
                 <div class="dataset-popover hidden" id="dataset-popover" role="listbox" aria-label="Available Datasets" tabindex="-1">
                   <div class="dataset-popover-header">
                     <span>Datasets</span>
-                    <span id="dataset-count-header">1 loaded</span>
                   </div>
                   <div class="dataset-option-list" id="dataset-option-list">
                     <!-- Populated dynamically via JS -->
@@ -2533,7 +2601,7 @@
           <div class="record-list-wrap">
             <div class="table-main">
               <div class="record-list-header">
-                <span>Location / Bin</span>
+                <span>Location</span>
                 <span>SKU Identifier</span>
               </div>
               <div class="record-list" id="record-list">
@@ -2659,17 +2727,11 @@
             <div class="copy-info">
               <div class="copy-header-row">
                 <span class="meta-label">Copies</span>
-                <span class="copy-meta-hint" id="copy-meta-hint">3 labels</span>
               </div>
               <div class="copies-slider-row">
-                <span class="slider-limit-label">1</span>
                 <div class="slider-container" id="copies-slider-container">
                   <div class="slider-bubble" id="copy-bubble">3</div>
                   <input type="range" min="1" max="99" value="3" id="copies-slider" class="priqi-slider" aria-label="Label copies quantity" />
-                </div>
-                <span class="slider-limit-label">99</span>
-                <div class="copies-input-wrap">
-                  <input type="number" min="1" max="99" value="3" id="copies-input" class="copies-num-input" aria-label="Copies count input" />
                 </div>
               </div>
             </div>
@@ -4776,6 +4838,44 @@
             prev?.focus();
           }
         }
+      }
+    });
+
+    // Window Action Buttons Handlers
+    $('#win-min-btn')?.addEventListener('click', () => {
+      if (window.ipc) {
+        window.ipc.postMessage('minimize');
+      } else {
+        showToast('Window minimized');
+      }
+    });
+
+    $('#win-max-btn')?.addEventListener('click', () => {
+      if (window.ipc) {
+        window.ipc.postMessage('maximize');
+      } else {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+          showToast('Window maximized');
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+          showToast('Window restored');
+        }
+      }
+    });
+
+    $('#win-close-btn')?.addEventListener('click', () => {
+      if (window.ipc) {
+        window.ipc.postMessage('close');
+      } else {
+        try {
+          window.close();
+        } catch (e) {}
+        showToast('Window close requested');
       }
     });
 
